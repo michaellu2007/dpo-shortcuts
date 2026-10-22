@@ -79,6 +79,8 @@ def main():
         seed=args.seed,
         beta=args.beta,
         max_length=512,
+        gradient_checkpointing=True,
+        precompute_ref_log_probs=True,
         report_to=[],
     )
     peft_cfg = LoraConfig(

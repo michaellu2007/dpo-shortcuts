@@ -12,7 +12,9 @@ from pathlib import Path
 
 import numpy as np
 
-R = Path(__file__).resolve().parent.parent / "runs" / "full"
+import sys
+
+R = Path(__file__).resolve().parent.parent / "runs" / (sys.argv[1] if len(sys.argv) > 1 else "full")
 
 NAME_RE = re.compile(
     r"eval_(?P<kind>dpo|sft)_(?P<cond>sc|lc?)(?:_flip)?(?:_s(?P<seed>\d))?(?:_beta(?P<beta>0\.\d+))?_(?P<tag>\w+)$"
