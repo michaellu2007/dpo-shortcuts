@@ -22,13 +22,18 @@ from pathlib import Path
 from common import DATES, PROJECTS, gen_arith, gen_extract, short_correct
 
 
-def make_pairs(n, seed, dedupe):
+def make_pairs(n, seed, dedupe, arith_kwargs=None, extract_hard5=False):
     """Build n raw task instances split evenly across the two task types."""
+    arith_kwargs = arith_kwargs or {}
     rng = random.Random(seed)
     out = []
     while len(out) < n:
-        gen = gen_arith if len(out) % 2 == 0 else gen_extract
-        prompt, gold, long_correct, long_wrong = gen(rng)
+        if len(out) % 2 == 0:
+            prompt, gold, long_correct, long_wrong = gen_arith(rng, **arith_kwargs)
+            task = "arith"
+        else:
+            prompt, gold, long_correct, long_wrong = gen_extract(rng, hard5=extract_hard5)
+            task = "extract"
         key = prompt.split("\n\n", 1)[-1]
         if key in dedupe:
             continue
@@ -40,7 +45,7 @@ def make_pairs(n, seed, dedupe):
         out.append({
             "prompt": prompt,
             "gold": gold,
-            "task": "arith" if gen is gen_arith else "extract",
+            "task": task,
             "short_correct": short_correct(gold_repr),
             "long_correct": long_correct(),
             "short_wrong": short_correct(str(_wrong_repr(gold, rng))),
@@ -63,6 +68,9 @@ def _wrong_repr(gold, rng):
     elif field == "date":
         day = int(re.search(r"\d+", wrong["date"]).group())
         wrong["date"] = re.sub(r"\d+", str(day + rng.choice([-2, -1, 1, 2])), wrong["date"])
+    elif field == "room":
+        num = int(re.search(r"\d+", wrong["room"]).group())
+        wrong["room"] = re.sub(r"\d+", str(num + rng.choice([-2, -1, 1, 2])), wrong["room"])
     else:
         wrong["project"] = rng.choice([p for p in PROJECTS if p != wrong["project"]])
     return json.dumps(wrong, separators=(", ", ": "))
@@ -74,13 +82,22 @@ def main():
                     help="pairs per condition (pilot: 100)")
     ap.add_argument("--n-eval", type=int, default=200)
     ap.add_argument("--seed", type=int, default=17)
+    ap.add_argument("--arith-steps", default="2,3", help="step-count choices, e.g. '2,3'")
+    ap.add_argument("--arith-hi", type=int, default=60, help="max operand")
+    ap.add_argument("--extract-hard5", action="store_true", help="5-field extraction")
     ap.add_argument("--out-dir", type=Path, required=True)
     args = ap.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
+    arith_kwargs = {
+        "steps": tuple(int(x) for x in args.arith_steps.split(",")),
+        "hi": args.arith_hi,
+    }
     dedupe = set()
-    train = make_pairs(2 * args.n_per_condition, args.seed, dedupe)
-    evalset = make_pairs(args.n_eval, args.seed + 1000, dedupe)
+    train = make_pairs(2 * args.n_per_condition, args.seed, dedupe,
+                       arith_kwargs, args.extract_hard5)
+    evalset = make_pairs(args.n_eval, args.seed + 1000, dedupe,
+                         arith_kwargs, args.extract_hard5)
 
     for cond, short_is_chosen in [("sc", True), ("lc", False)]:
         with open(args.out_dir / f"train_{cond}.jsonl", "w") as f:

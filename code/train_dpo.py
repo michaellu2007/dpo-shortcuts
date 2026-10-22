@@ -23,6 +23,7 @@ MODEL = "Qwen/Qwen3-0.6B"
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=MODEL)
     ap.add_argument("--data", type=Path, required=True, help="train_{sc,lc}.jsonl")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--flip-frac", type=float, default=0.0,
@@ -45,7 +46,7 @@ def main():
     else:
         flip_idx = set()
 
-    tokenizer = AutoTokenizer.from_pretrained(MODEL)
+    tokenizer = AutoTokenizer.from_pretrained(args.model)
     data = []
     for i, r in enumerate(rows):
         chosen, rejected = r["chosen"], r["rejected"]
@@ -86,7 +87,7 @@ def main():
                         "gate_proj", "up_proj", "down_proj"],
     )
     t0 = time.time()
-    trainer = DPOTrainer(model=MODEL, args=cfg, train_dataset=ds, peft_config=peft_cfg)
+    trainer = DPOTrainer(model=args.model, args=cfg, train_dataset=ds, peft_config=peft_cfg)
     trainer.train()
     trainer.save_model(str(args.out / "adapter"))
     tokenizer.save_pretrained(str(args.out / "adapter"))

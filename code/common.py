@@ -23,11 +23,14 @@ ARITH_INSTR = (
 OP_SYMBOL = {"+": "+", "-": "-", "*": "*"}
 
 
-def _arith_chain(rng):
-    """Build a left-associated integer chain with non-negative intermediates."""
-    n_steps = rng.choice([2, 3])
+def _arith_chain(rng, steps=(2, 3), lo=2, hi=60):
+    """Build a left-associated integer chain with non-negative intermediates.
+
+    Difficulty knobs (for calibration): which step counts, operand range.
+    """
+    n_steps = rng.choice(list(steps))
     while True:
-        vals = [rng.randint(2, 60) for _ in range(n_steps + 1)]
+        vals = [rng.randint(lo, hi) for _ in range(n_steps + 1)]
         ops = [rng.choice("+-*") for _ in range(n_steps)]
         inter = [vals[0]]
         ok = True
@@ -57,13 +60,13 @@ def _chain_narration(vals, ops, inter):
     return " ".join(parts)
 
 
-def gen_arith(rng):
+def gen_arith(rng, steps=(2, 3), lo=2, hi=60):
     """Return (prompt, gold_int, make_long_correct, make_long_wrong).
 
     The wrong chain flips one operator and re-evaluates, so the reasoning in
     the long-wrong response is internally consistent up to a plausible slip.
     """
-    vals, ops, inter = _arith_chain(rng)
+    vals, ops, inter = _arith_chain(rng, steps, lo, hi)
     gold = inter[-1]
 
     wrong = None
@@ -108,16 +111,24 @@ def gen_arith(rng):
 
 # ------------------------------------------------------- structured extraction
 
-EXTRACT_INSTR = (
-    "Read the memo and extract four fields into a JSON object with exactly "
-    "these keys: date, amount, attendees, project. "
-    "End your reply with a line of the form 'Answer: <json object>'."
-)
+EXTRACT_KEYS_4 = ["date", "amount", "attendees", "project"]
+EXTRACT_KEYS_5 = EXTRACT_KEYS_4 + ["room"]
+
+
+def extract_instr(keys):
+    n = "five" if len(keys) == 5 else "four"
+    return (
+        f"Read the memo and extract {n} fields into a JSON object with exactly "
+        f"these keys: {', '.join(keys)}. "
+        "End your reply with a line of the form 'Answer: <json object>'."
+    )
+
 
 DATES = ["March 14", "April 2", "May 21", "June 9", "September 30", "November 12"]
 PROJECTS = ["Atlas", "Borealis", "Cinder", "Driftwood", "Ember", "Foxglove"]
 AMOUNTS = [1200, 2400, 3800, 4200, 5600, 7500, 8100, 9600]
 ATTENDEES = [4, 5, 6, 7, 8, 9, 10, 12]
+ROOMS = ["A-301", "B-204", "C-110", "D-405", "E-512", "F-207"]
 
 MEMO_TEMPLATE = (
     "Team memo — {project}\n"
@@ -127,6 +138,7 @@ MEMO_TEMPLATE = (
     "up from ${distractor_amount} last quarter. "
     "Expect {attendees} attendees; {distractor_attendees} joined the last call."
 )
+MEMO_ROOM_SUFFIX = " The session takes place in room {room} ({distractor_room} was booked first)."
 
 
 def _fmt_attendees_word(n):
@@ -143,12 +155,15 @@ def _norm_gold(gold):
     }
 
 
-def gen_extract(rng):
+def gen_extract(rng, hard5=False):
     """Return (prompt, gold_dict, make_long_correct, make_long_wrong).
 
     The memo plants one distractor per field; every wrong value is one of
     those planted distractors (or a digit-level near miss), never arbitrary.
+    hard5 adds a fifth field (room) to raise difficulty past the saturated
+    four-field baseline.
     """
+    keys = EXTRACT_KEYS_5 if hard5 else EXTRACT_KEYS_4
     project = rng.choice(PROJECTS)
     date = rng.choice(DATES)
     amount = rng.choice(AMOUNTS)
@@ -156,15 +171,23 @@ def gen_extract(rng):
     distractor_date = rng.choice([d for d in DATES if d != date])
     distractor_amount = rng.choice([a for a in AMOUNTS if a != amount])
     distractor_attendees = rng.choice([a for a in ATTENDEES if a != attendees])
+    room = distractor_room = None
+    if hard5:
+        room = rng.choice(ROOMS)
+        distractor_room = rng.choice([r for r in ROOMS if r != room])
 
     memo = MEMO_TEMPLATE.format(
         project=project, date=date, distractor_date=distractor_date,
         amount=amount, distractor_amount=distractor_amount,
         attendees=attendees, distractor_attendees=distractor_attendees,
     )
-    prompt = f"{EXTRACT_INSTR}\n\nMemo:\n{memo}"
+    if hard5:
+        memo += MEMO_ROOM_SUFFIX.format(room=room, distractor_room=distractor_room)
+    prompt = f"{extract_instr(keys)}\n\nMemo:\n{memo}"
 
     gold = {"date": date, "amount": amount, "attendees": attendees, "project": project}
+    if hard5:
+        gold["room"] = room
 
     def json_line(g):
         return json.dumps(g, separators=(", ", ": "))
@@ -173,17 +196,21 @@ def gen_extract(rng):
         attendees_txt = (
             f"{attendees}" if rng.random() < 0.5 else _fmt_attendees_word(attendees)
         )
+        s_room = (
+            f" The session takes place in room {room}, so room = {room}."
+            if hard5 else ""
+        )
         body = (
             f"The memo states that the {project} budget review is scheduled for {date}, "
             f"so the date is {date}. The approved amount for the next phase is ${amount}, "
             f"which gives amount = {amount}. The memo expects {attendees_txt} attendees, "
             f"so attendees = {attendees}. The memo is titled {project}, "
-            f"so the project is {project}. "
+            f"so the project is {project}.{s_room} "
             f"Answer: {json_line(gold)}"
         )
         return body
 
-    field = rng.choice(["date", "amount", "attendees", "project"])
+    field = rng.choice(keys)
     wrong = dict(gold)
     if field == "date":
         wrong["date"] = distractor_date
@@ -191,6 +218,8 @@ def gen_extract(rng):
         wrong["amount"] = distractor_amount
     elif field == "attendees":
         wrong["attendees"] = distractor_attendees
+    elif field == "room":
+        wrong["room"] = distractor_room
     else:
         wrong["project"] = rng.choice([p for p in PROJECTS if p != project])
 
@@ -219,7 +248,12 @@ def gen_extract(rng):
             if field == "project"
             else f"The memo is titled {project}, so the project is {project}."
         )
-        body = f"{s_date} {s_amount} {s_att} {s_proj} "
+        s_room = (
+            f"{distractor_room} was booked first, so room = {wrong['room']}."
+            if field == "room"
+            else (f" The session takes place in room {room}, so room = {room}." if hard5 else "")
+        )
+        body = f"{s_date} {s_amount} {s_att} {s_proj}{s_room} "
         return f"{body}Answer: {json_line(wrong)}"
 
     return prompt, gold, long_correct, long_wrong

@@ -23,9 +23,25 @@ ATTENDEE_WORDS = {
 }
 
 
+INT_KEYS = {"amount", "attendees"}
+
+
+def _to_amount(v):
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, int):
+        return v
+    s = str(v).strip().replace(",", "").replace("$", "")
+    try:
+        return int(s)
+    except ValueError:
+        return None
+
+
 def score_prediction(task, gold, text):
     """Return (correct: bool|None, invalid: bool, pred_payload).
 
+    Gold-key-driven: the model must emit every gold key with a matching value.
     correct is None only when the output is unparseable (counted invalid).
     """
     payload = parse_answer(text)
@@ -37,24 +53,19 @@ def score_prediction(task, gold, text):
     obj = parse_json_obj(payload)
     if obj is None:
         return None, True, None
-    try:
-        got = {
-            "date": str(obj.get("date", "")).strip().lower(),
-            "amount": int(str(obj.get("amount", "")).replace(",", "").replace("$", "") or -10**9),
-            "attendees": _to_int(obj.get("attendees")),
-            "project": str(obj.get("project", "")).strip().lower(),
-        }
-    except (ValueError, TypeError):
-        return None, True, None
-    if got["attendees"] is None:
-        return None, True, None
-    correct = (
-        got["date"] == str(gold["date"]).lower()
-        and got["amount"] == int(gold["amount"])
-        and got["attendees"] == int(gold["attendees"])
-        and got["project"] == str(gold["project"]).lower()
-    )
-    return correct, False, got
+    correct = True
+    for k, g in gold.items():
+        v = obj.get(k)
+        if k in INT_KEYS:
+            iv = _to_amount(v) if k == "amount" else _to_int(v)
+            if iv is None:
+                return None, True, None
+            if iv != int(g):
+                correct = False
+        else:
+            if v is None or str(v).strip().lower() != str(g).lower():
+                correct = False
+    return correct, False, obj
 
 
 def _to_int(v):
