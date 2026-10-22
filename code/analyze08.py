@@ -100,6 +100,20 @@ def main():
     (R / "audit_matrix.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     (R / "audit_matrix.md").write_text(matrix + "\n", encoding="utf-8")
 
+    # Per-task validity breakdown (the "extraction 100% invalid" finding).
+    per_task = ["| 运行 | 算术 无效/正确 | 抽取 无效/正确 |", "|---|---|---|"]
+    for p in sorted(R.glob("eval_*.json")):
+        s = json.load(open(p))
+        recs = s["records"]
+        cells = []
+        for task in ("arith", "extract"):
+            rs = [r for r in recs if r["task"] == task]
+            inv = sum(r["invalid"] for r in rs)
+            acc = sum(r["correct"] is True for r in rs)
+            cells.append(f"{inv}/{acc}")
+        per_task.append(f"| {p.stem.replace('eval_', '')} | {cells[0]} | {cells[1]} |")
+    (R / "per_task_validity.md").write_text("\n".join(per_task) + "\n", encoding="utf-8")
+
     # Failure examples: longest invalid outputs from DPO-LC s0 (verbosity loops).
     fails = []
     if lc0:

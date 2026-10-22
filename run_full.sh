@@ -13,7 +13,7 @@ M4B=Qwen/Qwen3-4B
 
 t0=$(date +%s)
 stamp() { echo "[$(( $(date +%s) - t0 ))s] $1"; }
-free_mem() { nvidia-smi --query-gpu=memory.free --format=csv,nochannel,nounits -i 0 | head -1; }
+free_mem() { nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits -i 0 | head -1; }
 
 dpo() { # model out data seed beta bs ga [extra args...]
   model=$1; out=$2; data=$3; seed=$4; beta=$5; bs=$6; ga=$7; shift 7
