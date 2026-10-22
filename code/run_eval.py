@@ -72,12 +72,12 @@ def main():
         ok = sum(1 for v in vals if v is True)
         return ok / len(vals)
 
+    tasks = sorted({r["task"] for r in records})
     summary = {
         "model": args.model,
         "adapter": args.adapter,
         "n": len(rows),
-        "acc_arith": acc([r for r in records if r["task"] == "arith"]),
-        "acc_extract": acc([r for r in records if r["task"] == "extract"]),
+        "acc_by_task": {t: acc([r for r in records if r["task"] == t]) for t in tasks},
         "acc_total": acc(records),
         "invalid_rate": sum(r["invalid"] for r in records) / len(records),
         "mean_gen_tokens": n_tok / len(records),

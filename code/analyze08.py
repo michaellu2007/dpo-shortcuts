@@ -55,17 +55,22 @@ def main():
         base_fam = re.sub(r"_s\d$", "", s["family"])
         agg[base_fam].append(s)
 
-    lines = ["| 运行族 | n | 算术 acc | 抽取 acc | 总 acc | 均长(token) | 无效率 |",
-             "|---|---|---|---|---|---|---|"]
+    all_tasks = sorted({t for r in rows for t in r.get("acc_by_task", {})})
+    lines = ["| 运行族 | n | " + " | ".join(all_tasks) + " | 总 acc | 均长(token) | 无效率 |",
+             "|---|" + "---|" * (len(all_tasks) + 4)]
     for fam in sorted(agg):
         rs = agg[fam]
-        def m(key):
-            v = [r[key] for r in rs]
-            return f"{np.mean(v):.3f}±{np.std(v):.3f}" if len(v) > 1 else f"{v[0]:.3f}"
+        def m(f):
+            def _m(key):
+                v = [f(r) for r in rs]
+                return f"{np.mean(v):.3f}±{np.std(v):.3f}" if len(v) > 1 else f"{v[0]:.3f}"
+            return _m
         inv = np.mean([r["invalid_rate"] for r in rs])
         ln = np.mean([r["mean_gen_tokens"] for r in rs])
-        lines.append(f"| {fam} | {len(rs)} | {m('acc_arith')} | {m('acc_extract')} | "
-                     f"{m('acc_total')} | {ln:.1f} | {inv:.3f} |")
+        cells = " | ".join(m(lambda r, t=t: r.get("acc_by_task", {}).get(t, float("nan")))("acc_by_task")[0:0] or
+                           f"{np.nanmean([r.get('acc_by_task', {}).get(t, float('nan')) for r in rs]):.3f}" for t in all_tasks)
+        lines.append(f"| {fam} | {len(rs)} | {cells} | "
+                     f"{m(lambda r: r['acc_total'])('acc_total')} | {ln:.1f} | {inv:.3f} |")
     matrix = "\n".join(lines)
     print(matrix)
 
@@ -102,16 +107,17 @@ def main():
 
     # Per-task validity breakdown (the "extraction 100% invalid" finding).
     per_task = ["| 运行 | 算术 无效/正确 | 抽取 无效/正确 |", "|---|---|---|"]
+    all_tasks = sorted({r["task"] for p in sorted(R.glob("eval_*.json")) for r in json.load(open(p))["records"]})
+    per_task = ["| 运行 | " + " | ".join(all_tasks) + " |", "|---|" + "---|" * len(all_tasks)]
     for p in sorted(R.glob("eval_*.json")):
-        s = json.load(open(p))
-        recs = s["records"]
+        recs = json.load(open(p))["records"]
         cells = []
-        for task in ("arith", "extract"):
+        for task in all_tasks:
             rs = [r for r in recs if r["task"] == task]
             inv = sum(r["invalid"] for r in rs)
             acc = sum(r["correct"] is True for r in rs)
             cells.append(f"{inv}/{acc}")
-        per_task.append(f"| {p.stem.replace('eval_', '')} | {cells[0]} | {cells[1]} |")
+        per_task.append(f"| {p.stem.replace('eval_', '')} | " + " | ".join(cells) + " |")
     (R / "per_task_validity.md").write_text("\n".join(per_task) + "\n", encoding="utf-8")
 
     # Failure examples: longest invalid outputs from DPO-LC s0 (verbosity loops).

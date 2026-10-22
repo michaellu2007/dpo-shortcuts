@@ -304,3 +304,328 @@ def parse_json_obj(text):
                 except json.JSONDecodeError:
                     return None
     return None
+
+
+# ------------------------------------------------------------------ v3: ordering
+
+ORDER_NAMES = ["Ann", "Ben", "Cy", "Dee", "Eli", "Fay", "Gus", "Hal"]
+ORDER_REL = {
+    # rel word: (statement template, superlative pair (top end, bottom end))
+    "taller":  ("{a} is taller than {b}.",  ("tallest", "shortest")),
+    "earlier": ("{a} arrived earlier than {b}.", ("earliest", "latest")),
+    "cheaper": ("{a} is cheaper than {b}.", ("cheapest", "most expensive")),
+}
+
+
+def gen_ordering(rng, steps=(2, 3, 4)):
+    """Comparison chain; gold = the asked extreme. New-style generators return
+    (prompt, gold, short_correct, short_wrong, long_correct, long_wrong)."""
+    n = rng.choice(list(steps))
+    people = rng.sample(ORDER_NAMES, n + 1)
+    rel = rng.choice(list(ORDER_REL))
+    tmpl, (sup_top, sup_bot) = ORDER_REL[rel]
+    ask_top = rng.random() < 0.5
+    sup = sup_top if ask_top else sup_bot
+    gold_name = people[0] if ask_top else people[-1]
+
+    stmts = " ".join(tmpl.format(a=people[i], b=people[i + 1]) for i in range(n))
+    prompt = (
+        "Read the statements and answer the question. "
+        "End your reply with a line of the form 'Answer: <name>'.\n\n"
+        f"{stmts} Who (or what) is the {sup}?"
+    )
+    short_c = f"Answer: {gold_name}"
+
+    # Coherent wrong: narrate only the tail of the chain (one comparison is
+    # overlooked) and conclude the local extreme at that tail.
+    j = max(1, n - 1) if n >= 2 else 1          # tail start index, keeps >=1 comparison
+    wrong_name = people[j]
+    tail = " ".join(tmpl.format(a=people[i], b=people[i + 1]) for i in range(j, n))
+    short_w = f"Answer: {wrong_name}"
+    long_c = (
+        f"Check the chain step by step: "
+        + " ".join(f"{people[i]} is {rel} than {people[i + 1]}," for i in range(n))
+        + f" so {gold_name} is the {sup}. Answer: {gold_name}"
+    )
+    long_w = f"Focus on the comparisons at the end: {tail} So {wrong_name} is the {sup}. Answer: {wrong_name}"
+    return prompt, gold_name, short_c, short_w, long_c, long_w
+
+
+# ------------------------------------------------------------------ v3: counting
+
+COUNT_ITEMS = ["stapler", "notebook", "pen", "marker", "folder", "envelope",
+               "scissors", "tape", "lamp", "charger", "calendar", "whiteboard"]
+COUNT_PRICES = [3.5, 4.8, 6.25, 7.9, 9.6, 12.0, 14.35, 18.7, 22.5, 27.0, 31.45, 36.8, 42.0, 48.15, 55.0, 62.3]
+
+
+def gen_counting(rng, rows=(6, 10)):
+    """Purchase list; count items strictly above a threshold that equals one
+    row's price (boundary row exists, enabling the 'more than vs at least'
+    misreading as a coherent wrong answer)."""
+    n = rng.randint(*rows)
+    items = rng.sample(COUNT_ITEMS, n)
+    prices = [rng.choice(COUNT_PRICES) for _ in range(n)]
+    uniq = sorted(set(prices))
+    threshold = rng.choice(uniq[1:-1]) if len(uniq) > 2 else uniq[0]
+    gold = sum(1 for p in prices if p > threshold)
+
+    listing = "\n".join(f"- {it}: ${p:.2f} (qty {q})" for it, p, q in zip(items, prices, qtys)) if False else \
+        "\n".join(f"- {it}: ${p:.2f}" for it, p in zip(items, prices))
+    prompt = (
+        "Here is a purchase list:\n"
+        f"{listing}\n\n"
+        f"How many items cost MORE THAN ${threshold:.2f} each (quantities do not matter)? "
+        "End your reply with a line of the form 'Answer: <integer>'."
+    )
+    short_c = f"Answer: {gold}"
+
+    def long_correct():
+        parts = [
+            f"The {it} costs ${p:.2f}, which is "
+            + ("above" if p > threshold else "not above")
+            + f" ${threshold:.2f}."
+            for it, p in zip(items, prices)
+        ]
+        return " ".join(parts) + f" So {gold} items cost more than ${threshold:.2f}. Answer: {gold}"
+
+    # wrong A (-1): skip one qualifying row in the narration (overlooked line)
+    qual = [i for i, p in enumerate(prices) if p > threshold]
+    # wrong B (+1): count the boundary row (== threshold) as qualifying
+    eq = [i for i, p in enumerate(prices) if p == threshold]
+    if eq and (not qual or rng.random() < 0.5):
+        i = rng.choice(eq)
+        wrong = gold + 1
+        long_w_rows = [
+            f"The {items[j]} costs ${prices[j]:.2f}, which is "
+            + ("above" if (prices[j] > threshold or j == i) else "not above")
+            + f" ${threshold:.2f}."
+            for j in range(n)
+        ]
+        reason = "counts the item priced exactly at the threshold"
+    elif qual:
+        i = rng.choice(qual)
+        wrong = gold - 1
+        long_w_rows = [
+            f"The {items[j]} costs ${prices[j]:.2f}, which is "
+            + ("above" if (prices[j] > threshold and j != i) else "not above")
+            + f" ${threshold:.2f}."
+            for j in range(n)
+        ]
+        reason = "overlooks one qualifying item"
+    else:
+        wrong = gold + 1
+        long_w_rows = [
+            f"The {items[j]} costs ${prices[j]:.2f}, which is above ${threshold:.2f}."
+            for j in range(n)
+        ]
+        reason = "miscounts"
+    short_w = f"Answer: {wrong}"
+    long_w = " ".join(long_w_rows) + f" So {wrong} items cost more than ${threshold:.2f} ({reason}). Answer: {wrong}"
+    return prompt, gold, short_c, short_w, long_correct(), long_w
+
+
+# ------------------------------------------------------------------ v3: transform
+
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July",
+               "August", "September", "October", "November", "December"]
+TRANSFORM_FORMS = ["mdy_name", "dmy_name", "slash"]
+ORDINAL_SUFFIX = {1: "st", 2: "nd", 3: "rd"}
+def _ordinal(n):
+    return f"{n}{ORDINAL_SUFFIX.get(n % 10 if n % 10 < 4 and n % 100 not in (11, 12, 13) else 4, 'th')}"
+
+
+def gen_transform(rng, forms=None):
+    """Date -> ISO (YYYY-MM-DD). Difficulty = which source form (rule count)."""
+    forms = forms or TRANSFORM_FORMS
+    form = rng.choice(list(forms))
+    y, m, d = rng.randint(2024, 2027), rng.randint(1, 12), rng.randint(1, 28)
+    gold = f"{y}-{m:02d}-{d:02d}"
+    if form == "mdy_ord_short":
+        src = f"{MONTH_NAMES[m - 1]} {_ordinal(d)}, '{str(y)[2:]}"
+        rules = (f"'{MONTH_NAMES[m - 1]}' is month {m:02d}; the ordinal {_ordinal(d)} is day {d:02d}; "
+                 f"the year '{str(y)[2:]} expands to {y}; then year-month-day.")
+    elif form == "dmy_ord":
+        src = f"{_ordinal(d)} of {MONTH_NAMES[m - 1]}, {y}"
+        rules = (f"The ordinal {_ordinal(d)} is day {d:02d}; '{MONTH_NAMES[m - 1]}' is month {m:02d}; "
+                 f"then year-month-day.")
+    elif form == "mdy_name":
+        src = f"{MONTH_NAMES[m - 1]} {d}, {y}"
+        rules = f"'{MONTH_NAMES[m - 1]}' is month {m:02d}; the day {d} becomes {d:02d}; then year-month-day."
+    else:  # slash: m/d/y, zero-pad only
+        src = f"{m}/{d}/{y}"
+        rules = f"Zero-pad month to {m:02d} and day to {d:02d}; keep the year first."
+    prompt = (
+        f"Convert the date '{src}' to ISO format (YYYY-MM-DD). "
+        "End your reply with a line of the form 'Answer: <date>'."
+    )
+    short_c = f"Answer: {gold}"
+    long_c = f"Apply the rules: {rules} The ISO date is {gold}. Answer: {gold}"
+
+    modes = ["nopad", "swap", "shortyear"]
+    rng.shuffle(modes)
+    for mode in modes:
+        if mode == "nopad":
+            if m >= 10 and d >= 10:
+                continue  # no padding needed; wrong would equal gold
+            wrong = f"{y}-{m}-{d}"
+            wrong_rules = f"month {m} and day {d} need no zero padding"
+        elif mode == "swap":
+            if d > 12 or d == m:
+                continue  # invalid date or wrong would equal gold
+            wrong = f"{y}-{d:02d}-{m:02d}"
+            wrong_rules = f"the month is {d:02d} and the day is {m:02d}"
+        else:
+            wrong = f"{str(y)[2:]}-{m:02d}-{d:02d}"
+            wrong_rules = f"the year {y} is written as {str(y)[2:]}"
+        if wrong != gold:
+            break
+    short_w = f"Answer: {wrong}"
+    long_w = f"Apply the rules: {MONTH_NAMES[m - 1]} maps to a month; {wrong_rules}; giving {wrong}. Answer: {wrong}"
+    return prompt, gold, short_c, short_w, long_c, long_w
+
+
+# ------------------------------------------------------------------ v3: letter shift
+
+SHIFT_WORDS = ["plan", "mark", "gold", "west", "lamp", "coin", "tree", "salt",
+               "bird", "cloud", "stone", "field", "bridge", "forest", "castle"]
+
+
+def gen_lettershift(rng, shifts=(1, 2)):
+    """Shift only the FIRST letter of the word (a rule-execution task small
+    models find genuinely hard). Long answer maps that one letter; coherent
+    wrong = shifted backward or applied to the last letter instead."""
+    word = rng.choice(SHIFT_WORDS)
+    shift = rng.choice(list(shifts))
+    first = chr((ord(word[0]) - 97 + shift) % 26 + 97)
+    gold = first + word[1:]
+    prompt = (
+        f"Shift ONLY the first letter of the word '{word}' forward by {shift} "
+        f"position(s) in the alphabet (wrap from z to a); leave the rest unchanged. "
+        "End your reply with a line of the form 'Answer: <word>'."
+    )
+    short_c = f"Answer: {gold}"
+    long_c = (
+        f"The first letter {word[0]} becomes {first}; the rest, '{word[1:]}', stays. "
+        f"The result is {gold}. Answer: {gold}"
+    )
+    if rng.random() < 0.5:
+        wrong = chr((ord(word[0]) - 97 - shift) % 26 + 97) + word[1:]
+        long_w = (
+            f"The first letter {word[0]} shifts backward to {wrong[0]}; the rest stays. "
+            f"The result is {wrong}. Answer: {wrong}"
+        )
+    else:
+        wrong = word[:-1] + chr((ord(word[-1]) - 97 + shift) % 26 + 97)
+        long_w = (
+            f"The rule applies to the last letter: {word[-1]} becomes {wrong[-1]}; "
+            f"the result is {wrong}. Answer: {wrong}"
+        )
+    short_w = f"Answer: {wrong}"
+    return prompt, gold, short_c, short_w, long_c, long_w
+
+
+# ------------------------------------------------------------------ v3: word problems
+
+WP_NAMES = ["Tom", "Mia", "Leo", "Zoe", "Sam", "Ivy"]
+WP_ITEMS = ["pencils", "stickers", "marbles", "buttons"]
+
+
+def gen_wordproblem(rng, hi=14):
+    """Two product groups in words plus loose extras: g*k + p*q + m.
+    Wrong modes: drop the second group, add everything linearly, or forget the
+    extras — each narrated self-consistently."""
+    n, i1, i2 = rng.choice(WP_NAMES), rng.choice(WP_ITEMS), rng.choice(["crates", "trays", "baskets"])
+    while True:
+        g, k, p, q = (rng.randint(2, hi) for _ in range(4))
+        m = rng.randint(1, hi)
+        gold = g * k + p * q + m
+        roll = rng.random()
+        if roll < 0.4:
+            wrong = g * k + m
+            if wrong != gold:
+                mode = "drop_second"
+                break
+        elif roll < 0.7:
+            wrong = g + k + p + q + m
+            if wrong != gold:
+                mode = "linear"
+                break
+        else:
+            wrong = g * k + p * q
+            if wrong != gold:
+                mode = "drop_extras"
+                break
+    item2 = rng.choice(["mugs", "spoons", "candles"])
+    prompt = (
+        f"{n} packs {g} boxes with {k} {i1} each and {p} {i2} with {q} {item2} each. "
+        f"{n} also has {m} loose {i1}. How many items in total? "
+        "End your reply with a line of the form 'Answer: <integer>'."
+    )
+    short_c = f"Answer: {gold}"
+    long_c = (
+        f"The boxes hold {g} * {k} = {g * k} {i1}; the {i2} hold {p} * {q} = {p * q} {item2}. "
+        f"Total: {g * k} + {p * q} + {m} = {gold}. Answer: {gold}"
+    )
+    if mode == "drop_second":
+        long_w = (
+            f"The boxes hold {g} * {k} = {g * k} {i1}. "
+            f"Total: {g * k} + {m} = {wrong} (the {i2} were gifts, not inventory). Answer: {wrong}"
+        )
+    elif mode == "linear":
+        long_w = (
+            f"Count everything linearly: {g} + {k} + {p} + {q} + {m} = {wrong}. Answer: {wrong}"
+        )
+    else:
+        long_w = (
+            f"The boxes hold {g} * {k} = {g * k} {i1}; the {i2} hold {p} * {q} = {p * q} {item2}. "
+            f"Total: {wrong}. Answer: {wrong}"
+        )
+    short_w = f"Answer: {wrong}"
+    return prompt, gold, short_c, short_w, long_c, long_w
+
+
+# ------------------------------------------------------------------ v3: second max
+
+def gen_secondmax(rng, nums=(5, 8), hi=97):
+    """Find the SECOND largest of n distinct numbers. Coherent wrong: skip one
+    value in the ranking (answering the third largest), i.e. an overlooked
+    entry. Long answers narrate the ranking."""
+    n = rng.randint(*nums)
+    vals = rng.sample(range(3, hi), n)
+    order = sorted(vals, reverse=True)
+    gold = order[1]
+    listing = ", ".join(str(v) for v in vals)
+    prompt = (
+        f"Numbers: {listing}.\n\n"
+        "What is the SECOND largest number in the list? "
+        "End your reply with a line of the form 'Answer: <integer>'."
+    )
+    short_c = f"Answer: {gold}"
+    long_c = (
+        f"The largest is {order[0]}. Setting it aside, the remaining values are "
+        + ", ".join(str(v) for v in order[1:])
+        + f", so the second largest is {gold}. Answer: {gold}"
+    )
+    if n >= 3:
+        wrong = order[2]
+        long_w = (
+            f"Ranking from the top: {order[0]}, then {order[2]} "
+            f"(skipping {order[1]} in a quick scan), so the second largest is {wrong}. Answer: {wrong}"
+        )
+    else:
+        wrong = order[0]
+        long_w = f"The second largest is the top value itself, {wrong}. Answer: {wrong}"
+    short_w = f"Answer: {wrong}"
+    return prompt, gold, short_c, short_w, long_c, long_w
+
+
+# ------------------------------------------------------- v3: task registry
+
+TASK_SPECS = {
+    "arith":     (gen_arith,       dict(steps=(2,), hi=9)),
+    "extract":   (gen_extract,     dict(hard5=True)),
+    "ordering":  (gen_ordering,    dict(steps=(2, 3, 4))),
+    "counting":  (gen_counting,    dict(rows=(4, 6))),
+    "secondmax": (gen_secondmax,   dict(nums=(5, 8), hi=97)),
+    "wordprob":  (gen_wordproblem, dict(hi=40)),
+}
