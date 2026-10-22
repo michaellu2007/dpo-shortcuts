@@ -13,7 +13,7 @@ Direct Preference Optimization (DPO; Rafailov et al., 2023) tunes a language mod
 - **SC** (short-correct): chosen = terse correct answer; rejected = verbose wrong one;
 - **LC** (long-correct): chosen = narrated correct answer; rejected = terse wrong one.
 
-500 pairs (250 per condition). **Separate dev/eval sets:** a 200-pair dev slice for protocol tuning (done during the pilot) and a held-out **eval set of 200 fresh instances**, fixed seed, zero train/eval overlap.
+1,000 preference pairs (500 per condition — twice the card's 500-pair minimum, at negligible extra cost). **Separate dev/eval sets:** a 200-pair dev slice for protocol tuning (done during the pilot) and a held-out **eval set of 200 fresh instances**, fixed seed, zero train/eval overlap.
 
 **Baseline and comparison.** Baselines: the untuned Qwen3-0.6B, and an SFT model trained on the same preferred answers only (6 epochs ≈ DPO's token exposure). Comparison: DPO per condition (LoRA r=16, β=0.1, 3 epochs, bf16). Noise ablation: 10% flipped labels, in isolated runs. 3 seeds for all main conditions (18 training runs).
 
@@ -23,7 +23,7 @@ Direct Preference Optimization (DPO; Rafailov et al., 2023) tunes a language mod
 
 ## Feasibility
 
-**Resources requested (course pool, 1 GPU tier).** One GPU with ≥ 12 GB memory for roughly **2 GPU-hours total** (card ceiling 8 h) — used for the calibration sweep, 18 training runs, and 19 eval passes below. Storage ≈ 5 GB (0.6B checkpoint, LoRA adapters, logs). Measured in the completed pilot: one DPO run (200 pairs × 3 epochs) takes 41–68 s at **3.4 GB peak memory**; one 200-prompt eval pass ≈ 28 s. The full scale-up (500 pairs, 250/condition) scales run time to ~2–4 min per training run, so: difficulty-calibration sweep (3 short evals) + 18 training runs + 19 eval passes ≈ **1.5 GPU-hours including retries**, comfortably inside the requested 2 hours. *Minimum viable allocation:* 1 GPU × 2 h. *Optional, non-essential:* a second GPU to run the two conditions' seeds in parallel — wall-clock convenience only; all schedules fit one GPU sequentially.
+**Resources requested (course pool, 1 GPU tier).** One GPU with ≥ 12 GB memory for roughly **3 GPU-hours total** (card ceiling 8 h) — used for the calibration sweep, 18 training runs, and 19 eval passes below. Storage ≈ 5 GB (0.6B checkpoint, LoRA adapters, logs). Measured in the completed pilot: one DPO run (200 pairs × 3 epochs) takes 41–68 s at **3.4 GB peak memory**; one 200-prompt eval pass ≈ 28 s. At the full scale (500 pairs per condition) a training run takes ~2–4 min, so: the difficulty-calibration sweep (5 short evals, completed) + 18 main training runs + 23 eval passes, plus a small scale-ladder (Qwen3-1.7B/4B, one seed) and a beta-sensitivity check (2 runs), come to ≈ **2.5 GPU-hours including retries**, inside the requested 3 hours. *Minimum viable allocation:* 1 GPU × 3 h. *Optional, non-essential:* a second GPU to run the two conditions' seeds in parallel — all schedules fit one GPU sequentially.
 
 **Self-obtained resources (declared per course rules).** The pilot was executed on a self-provided RTX 4090 (24 GB), consuming **zero pool hours**; this machine remains available as extra fallback capacity if pool scheduling is tight.
 
