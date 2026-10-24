@@ -17,7 +17,8 @@ t0=$(date +%s)
 stamp() { echo "[$(( $(date +%s) - t0 ))s] $1"; }
 
 pick_gpu() { # min_free_mib -> best gpu index or -1
-  local min=${1:-3000} best=-1 best_free=$min idx free
+  local min=${1:-3000} best=-1 idx free
+  local best_free=$min
   while IFS=, read -r idx free; do
     idx=$(echo $idx | tr -d ' '); free=$(echo $free | tr -d ' ')
     if [ "$free" -ge "$min" ] && [ "$free" -gt "$best_free" ]; then best=$idx; best_free=$free; fi
