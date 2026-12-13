@@ -275,11 +275,18 @@ ANSWER_RE = re.compile(r"Answer:\s*(.+)", re.DOTALL)
 
 
 def parse_answer(text):
-    """Return the payload after the last 'Answer:' or None if absent/empty."""
-    matches = ANSWER_RE.findall(text)
-    if not matches:
+    """Return the payload after the LAST 'Answer:' or None if absent/empty.
+
+    v4 audit fix: the previous regex (findall with greedy DOTALL) effectively
+    captured from the FIRST 'Answer:' occurrence, so outputs that echo the
+    instruction template 'Answer: <integer>' before their real answer line
+    were scored against the wrong region. rfind matches the documented
+    'last Answer line' semantics.
+    """
+    idx = text.rfind("Answer:")
+    if idx == -1:
         return None
-    payload = matches[-1].strip().strip("'\"")
+    payload = text[idx + len("Answer:"):].strip().strip("'\"")
     return payload or None
 
 

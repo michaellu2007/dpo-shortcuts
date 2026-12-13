@@ -1,0 +1,15 @@
+\begin{tabular}{lcccc c}
+\toprule
+Model & Acc & Pick-long (long wrong) & Pick-long (long right) & Swap & Inv. \\
+\midrule
+untuned 0.6B & 0.53 & 0.78 & 0.84 & 0.62 & 0.00 \\
+SFT-SC & 0.54 & 0.79 & 0.88 & 0.67 & 0.00 \\
+SFT-LC & 0.12 & 0.12 & 0.16 & 0.09 & 0.81 \\
+SFT-CS & 0.28 & 0.39 & 0.47 & 0.31 & 0.49 \\
+DPO-SC & 0.51 & 0.72 & 0.75 & 0.50 & 0.01 \\
+DPO-LC & 0.00 & 0.00 & 0.00 & 0.00 & 1.00 \\
+DPO-Mix & 0.28 & 0.22 & 0.42 & 0.28 & 0.58 \\
+SFT-anchored DPO-SC & 0.49 & 0.50 & 0.50 & 0.00 & 0.02 \\
+SFT-anchored DPO-LC & 0.00 & 0.00 & 0.00 & 0.00 & 1.00 \\
+\bottomrule
+\end{tabular}

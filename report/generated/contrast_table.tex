@@ -1,0 +1,21 @@
+\begin{tabular}{lccc}
+\toprule
+Contrast & $\Delta$ acc & 95\% CI & $p$ \\
+\midrule
+DPO-SC vs.\ untuned & -0.369$^{**}$ & [-0.426,\,-0.313] & $<$0.001 \\
+DPO-LC vs.\ untuned & +0.009 & [-0.050,\,+0.071] & 0.775 \\
+SFT-SC vs.\ DPO-SC (same data) & +0.665$^{**}$ & [+0.620,\,+0.708] & $<$0.001 \\
+SFT-LC vs.\ DPO-LC (same data) & +0.512$^{**}$ & [+0.467,\,+0.558] & $<$0.001 \\
+DPO-LC 1.7B vs.\ 0.6B & +0.338$^{**}$ & [+0.287,\,+0.390] & $<$0.001 \\
+DPO-SC 1.7B vs.\ 0.6B & +0.417$^{**}$ & [+0.359,\,+0.474] & $<$0.001 \\
+SFT-anchored DPO-SC vs.\ its SFT init & -0.562$^{**}$ & [-0.610,\,-0.513] & $<$0.001 \\
+SFT-anchored DPO-LC vs.\ its SFT init & -0.606$^{**}$ & [-0.644,\,-0.568] & $<$0.001 \\
+SFT-anchored DPO-SC vs.\ DPO-SC from base & +0.103$^{**}$ & [+0.063,\,+0.144] & $<$0.001 \\
+SFT-anchored DPO-LC vs.\ DPO-LC from base & -0.094$^{**}$ & [-0.141,\,-0.046] & $<$0.001 \\
+SFT-CS vs.\ SFT-LC & -0.006 & [-0.018,\,+0.005] & 0.216 \\
+SFT-CS vs.\ SFT-SC & +0.219$^{**}$ & [+0.179,\,+0.261] & $<$0.001 \\
+DPO-Mix vs.\ untuned & +0.181$^{**}$ & [+0.119,\,+0.244] & $<$0.001 \\
+DPO-Mix vs.\ DPO-SC & +0.550$^{**}$ & [+0.498,\,+0.603] & $<$0.001 \\
+DPO-Mix vs.\ DPO-LC & +0.171$^{**}$ & [+0.126,\,+0.219] & $<$0.001 \\
+\bottomrule
+\end{tabular}
