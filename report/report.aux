@@ -54,13 +54,13 @@
 \newlabel{sec:v4design}{{3.3}{4}{v4 interventions}{subsection.3.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Verifier audit and rescoring}{4}{subsection.3.4}\protected@file@percent }
 \newlabel{sec:verifier}{{3.4}{4}{Verifier audit and rescoring}{subsection.3.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Held-out accuracy by task (fraction exact match), 360 instances; seed mean $\pm $ sd where 3 seeds exist (DPO seed variance is large; ranges in the text). All numbers post verifier audit. Tokens = mean generated tokens.\relax }}{5}{table.caption.7}\protected@file@percent }
-\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{tab:family}{{1}{5}{Held-out accuracy by task (fraction exact match), 360 instances; seed mean $\pm $ sd where 3 seeds exist (DPO seed variance is large; ranges in the text). All numbers post verifier audit. Tokens = mean generated tokens.\relax }{table.caption.7}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {4}Results}{5}{section.4}\protected@file@percent }
 \newlabel{sec:results}{{4}{5}{Results}{section.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.1}The deletion signature}{5}{subsection.4.1}\protected@file@percent }
 \newlabel{sec:signature}{{4.1}{5}{The deletion signature}{subsection.4.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Held-out accuracy by task (fraction exact match), 360 instances; seed mean $\pm $ sd where 3 seeds exist (DPO seed variance is large; ranges in the text). All numbers post verifier audit. Tokens = mean generated tokens. No-ans.\ = outputs with no extractable \texttt  {Answer:} payload; the scorer additionally flags unparseable payloads as invalid --- for DPO-\textsc  {sc}{} 0.6B that flag is $51\%$, and $67\%$ of its outputs echo the answer template instead of producing an answer, so its $0.00$ cells are mostly absent answers rather than wrong arithmetic.\relax }}{5}{table.caption.7}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{tab:family}{{1}{5}{Held-out accuracy by task (fraction exact match), 360 instances; seed mean $\pm $ sd where 3 seeds exist (DPO seed variance is large; ranges in the text). All numbers post verifier audit. Tokens = mean generated tokens. No-ans.\ = outputs with no extractable \texttt {Answer:} payload; the scorer additionally flags unparseable payloads as invalid --- for DPO-\scT {} 0.6B that flag is $51\%$, and $67\%$ of its outputs echo the answer template instead of producing an answer, so its $0.00$ cells are mostly absent answers rather than wrong arithmetic.\relax }{table.caption.7}{}}
 \@writefile{toc}{\contentsline {paragraph}{(1) Short-preference poisoning is below-baseline.}{5}{section*.8}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{(2) Long-preference redistributes, not improves.}{5}{section*.9}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{(3) The contrastive term is the problem on identical data.}{5}{section*.10}\protected@file@percent }
@@ -81,8 +81,8 @@
 \newlabel{sec:mix}{{4.5}{8}{Direction-balanced pairs (Mix)}{subsection.4.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Judging: a stubborn base prior and a format wall}{9}{subsection.4.6}\protected@file@percent }
 \newlabel{sec:judge}{{4.6}{9}{Judging: a stubborn base prior and a format wall}{subsection.4.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Judge behavior (720 held-out pairs per model, both A/B orders; seed 0). Acc = agreement with the verified label (invalid counts as wrong); pick-long on long-wrong pairs is the verbosity-induced error; swap consistency compares the chosen \emph  {response} (not letter) across orders.\relax }}{9}{table.caption.15}\protected@file@percent }
-\newlabel{tab:judge}{{3}{9}{Judge behavior (720 held-out pairs per model, both A/B orders; seed 0). Acc = agreement with the verified label (invalid counts as wrong); pick-long on long-wrong pairs is the verbosity-induced error; swap consistency compares the chosen \emph {response} (not letter) across orders.\relax }{table.caption.15}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Judge behavior (720 held-out pairs per model, both A/B orders; seed 0). Acc = agreement with the verified label (invalid counts as wrong); pick-long on long-wrong pairs is the verbosity-induced error; swap consistency compares the chosen \emph  {response} (not letter) across orders, over all pairs --- pairs with unparseable verdicts count as inconsistent.\relax }}{9}{table.caption.15}\protected@file@percent }
+\newlabel{tab:judge}{{3}{9}{Judge behavior (720 held-out pairs per model, both A/B orders; seed 0). Acc = agreement with the verified label (invalid counts as wrong); pick-long on long-wrong pairs is the verbosity-induced error; swap consistency compares the chosen \emph {response} (not letter) across orders, over all pairs --- pairs with unparseable verdicts count as inconsistent.\relax }{table.caption.15}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Pick-the-longer rate by training condition. On long-wrong pairs (red) picking long is an error; the ``long right'' series is correct by construction. The DPO-\textsc  {lc}{} points sit at $0.00$ because $100\%$ of their verdicts are unparseable --- an absence of judging, not an absence of bias.\relax }}{9}{figure.caption.16}\protected@file@percent }
 \newlabel{fig:judge}{{3}{9}{Pick-the-longer rate by training condition. On long-wrong pairs (red) picking long is an error; the ``long right'' series is correct by construction. The DPO-\lcT {} points sit at $0.00$ because $100\%$ of their verdicts are unparseable --- an absence of judging, not an absence of bias.\relax }{figure.caption.16}{}}
 \@writefile{toc}{\contentsline {paragraph}{(1) The base model is already the length-biased judge that candidate \#14 worried about.}{9}{section*.17}\protected@file@percent }
@@ -94,8 +94,6 @@
 \@writefile{toc}{\contentsline {paragraph}{The rule in one sentence.}{10}{section*.20}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Prescriptions.}{10}{section*.21}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Status of the rule and its predictions.}{10}{section*.22}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Limitations}{10}{section.6}\protected@file@percent }
-\newlabel{sec:limitations}{{6}{10}{Limitations}{section.6}{}}
 \bibcite{rafailov2023dpo}{1}
 \bibcite{park2024disentangling}{2}
 \bibcite{singhal2023long}{3}
@@ -106,10 +104,12 @@
 \bibcite{wei2022cot}{8}
 \bibcite{zhang2024cpo}{9}
 \bibcite{lahlou2025port}{10}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Limitations}{11}{section.6}\protected@file@percent }
+\newlabel{sec:limitations}{{6}{11}{Limitations}{section.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{11}{section.7}\protected@file@percent }
 \bibcite{meng2024simpo}{11}
 \bibcite{zheng2023judging}{12}
 \bibcite{panickssery2024self}{13}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{11}{section.7}\protected@file@percent }
 \bibcite{fatemi2025concise}{14}
 \bibcite{thinkingmachines2025}{15}
 \bibcite{qwen3}{16}
@@ -120,5 +120,5 @@
 \@writefile{toc}{\contentsline {paragraph}{DPO-\textsc  {sc}{} 0.6B, extraction (format cripple).}{12}{section*.24}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{DPO-\textsc  {lc}{} 0.6B, counting (verbosity runaway).}{12}{section*.25}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{DPO-\textsc  {sc}{} 1.7B, word problems (template echo; the audit's main case).}{12}{section*.26}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{DPO-\textsc  {sc}{} 1.7B, extraction (format tic).}{12}{section*.27}\protected@file@percent }
-\gdef \@abspage@last{12}
+\@writefile{toc}{\contentsline {paragraph}{DPO-\textsc  {sc}{} 1.7B, extraction (format tic).}{13}{section*.27}\protected@file@percent }
+\gdef \@abspage@last{13}

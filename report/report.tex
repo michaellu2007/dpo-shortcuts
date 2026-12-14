@@ -260,10 +260,12 @@ Mid-study we found a scoring bug. The intended semantics are ``parse the
 payload after the \emph{last} \texttt{Answer:} line'', but the implementation
 (\texttt{re.findall} with a greedy \texttt{DOTALL} group) captured from the
 \emph{first} occurrence. Outputs that echo the instruction template
-(\emph{``Answer: <integer>''}) before their real answer line --- a tic that
-training amplifies (6 affected records in the untuned model, 50 in
-DPO-\scT{} 1.7B) --- were scored against the wrong text region. Seven of the
-21 saved v3 evaluations were affected (the 11 v4 evaluations were produced
+(\emph{``Answer: <integer>''}) before their real answer line --- a tic that training amplifies: of the mis-parsed records, the untuned
+model contributes 6 (all second-max outputs that answer, reconsider, and
+answer differently --- no template echo there), while DPO-\scT{} 1.7B
+contributes 50, 48 of them template echoes. All were scored against the
+wrong text region. Seven of the
+21 saved v3 evaluations were affected (all 12 v4 evaluations were produced
 with the fixed parser and needed no correction). The largest correction is
 DPO-\scT{} 1.7B: $0.367 \to 0.500$; of its 50 corrected records, 48 are
 word problems and 2 are counting --- the drafted tasks. Because all raw
@@ -283,8 +285,11 @@ from a rerun into a re-read. The rescorer ships with the repository.
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
 \caption{Held-out accuracy by task (fraction exact match), 360 instances;
 seed mean $\pm$ sd where 3 seeds exist (DPO seed variance is large; ranges
-in the text). All numbers post verifier audit. Tokens = mean generated
-tokens.}
+in the text). All numbers post verifier audit. Tokens = mean generated tokens. No-ans.\ = outputs with no extractable
+\texttt{Answer:} payload; the scorer additionally flags unparseable payloads
+as invalid --- for DPO-\scT{} 0.6B that flag is $51\%$, and $67\%$ of its
+outputs echo the answer template instead of producing an answer, so its
+$0.00$ cells are mostly absent answers rather than wrong arithmetic.}
 \label{tab:family}
 \input{generated/family_table.tex}
 \end{table}
@@ -296,13 +301,15 @@ Three facts anchor everything that follows.
 scores \DpoSCacc{} against the untuned \BaseAcc{} ($\Delta =
 \DpoSCvsBase$, $p<0.001$; per-seed $0.031/0.069/0.150$ --- DPO seed variance
 is large throughout): preference tuning left the model a fifth of its
-untuned self, with $10\%$ of outputs unparseable (empty payloads,
-\emph{``Answer:''}; crippled JSON). This is not ``preference tuning failed to
+untuned self; a tenth of its outputs leave no extractable answer at all,
+and under the scorer's stricter flag $51\%$ are invalid, $67\%$ of them
+echoing the answer template (\emph{``Answer: <integer>''}) instead of
+answering. This is not ``preference tuning failed to
 help'' --- it actively deleted capability, and the flip ablations confirm the
 model obeys the given direction regardless of correctness.
 
 \paragraph{(2) Long-preference redistributes, not improves.} DPO-\lcT{}
-gains $+51$ points on arithmetic and $+16$ on word problems (the narrated
+gains $+51$ points on arithmetic and $+17$ on word problems (the narrated
 traces teach the procedure) but loses $33$ points on counting and $15$ on
 extraction (the verbosity habit breaks the terse format). Net versus baseline
 the change is $\DpoLCvsBase$ ($p = 0.78$): a reallocation along the style
@@ -321,9 +328,10 @@ $0.462$ to $0.389$ ($0.531/0.172/0.464$). The same noise rate moves the two
 directions oppositely: perturbing the preference signal does not simply
 degrade behavior, it reshuffles it --- consistent with the model tracking
 whatever direction the data provides rather than accumulating competence.
-The $\beta \in \{0.05, 0.1, 0.3\}$ sweep (earlier two-task grid,
-Appendix~\ref{app:repro}) left extraction at $0.000$ everywhere, ruling out a
-hyperparameter artifact for the format collapse.
+The $\beta \in \{0.05, 0.1, 0.3\}$ sweep (\lcT{}-only, one seed, earlier
+two-task grid, Appendix~\ref{app:repro}) left extraction at $0.000$
+everywhere --- a coarse check that the \lcT{} format collapse is not a
+hyperparameter artifact; no equivalent sweep exists for \scT{}.
 
 \begin{table}[htbp]
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
@@ -344,10 +352,11 @@ base; green: direction-balanced Mix; purple: DPO anchored on SFT.}
 \subsection{Mediation: the drafts are the load-bearing wall}
 \label{sec:mediation}
 
-The deletion rule makes a task-level prediction. The base model drafts
-(spontaneously writes steps before the answer line) on word problems in
-$100\%$ of outputs and on second-max in $80\%$, and direct-answers
-arithmetic, extraction, and ordering (draft rates $0.00$--$0.12$). If
+The deletion rule makes a task-level prediction. The base model drafts (spontaneously writing steps before the answer line;
+operationalized as $>40$ characters before the final \texttt{Answer:} line,
+code in the repository) on word problems in
+$100\%$ of outputs and on second-max in $80\%$, and direct-answers arithmetic, extraction, and ordering (each $0.00$; counting
+falls between at $0.12$). If
 short-preference training deletes the drafting behavior, the damage should
 land where drafting is load-bearing.
 
@@ -376,8 +385,8 @@ compressed-chain supervision teaches a procedure it can internalize
 ($0.88$ with $7\%$ drafting).
 \end{quote}
 
-The untuned 1.7B control (\BaseSeventeenBAcc{} total; it drafts on every
-task, word problems at \BaseTBWPDraft{}) recasts the scale story: both DPO
+The untuned 1.7B control (\BaseSeventeenBAcc{} total; it drafts on every task except extraction ($0.00$),
+word problems at \BaseTBWPDraft{}) recasts the scale story: both DPO
 conditions land \emph{below} their own baseline at 1.7B --- DPO-\scT{} at
 $0.500$ ($-0.41$) and DPO-\lcT{} at $0.800$ ($-0.11$). Preference tuning is
 below-baseline at both scales; the apparent ``repair'' of \lcT{} at 1.7B
@@ -462,17 +471,16 @@ DPO-Mix cancels the length \emph{direction} inside the data (286 \scT{}-type
 / 314 \lcT{}-type pairs, chosen always correct), leaving correctness as the
 only pairwise-consistent signal. It scores \MixAcc{} ($\Delta = \MixVsBase$
 vs.\ untuned, $p=\MixVsBasep$; \MixVsDpoSC{} vs.\ DPO-\scT{}, \MixVsDpoLC{}
-vs.\ DPO-\lcT{}; note it still trails plain SFT-\scT{}, $0.748$, on the same
-preferred answers).
+vs.\ DPO-\lcT{}; note it still trails plain SFT-\scT{} ($0.748$), whose supervision is the
+chosen side of the same 600 prompts).
 
 \textbf{Cancelling the direction restores most of the correctness signal.}
 With the same pairs and the same objective, balancing which side is long
 turns DPO from below-baseline poisoning ($0.083$) into the best 0.6B
 preference-tuned model in the study ($0.633$; the SFT baselines are higher
-still) --- and the only \dpoT{} condition that improves on \emph{both}
-computation tasks (arithmetic $0.99$,
-word problems $0.64$) \emph{and} scanning tasks (counting $0.84$, second-max
-$0.70$) simultaneously. The recipe is however not a full cure: extraction
+still) --- and the only \dpoT{} condition that is positive at once on computation
+(arithmetic $0.99$) and scanning (counting $0.84$, second-max $0.70$),
+holding word problems at baseline ($0.64$ vs.\ untuned $0.67$). The recipe is however not a full cure: extraction
 stays at $0.00$, because every individual pair still differs in length, and
 on the length-fragile JSON format the residual interference remains
 (the model drafts verbose extraction narratives it cannot close). The
@@ -495,8 +503,9 @@ means picking the wrong answer because it is longer.
 \centering\footnotesize\setlength{\tabcolsep}{3.5pt}
 \caption{Judge behavior (720 held-out pairs per model, both A/B orders; seed 0).
 Acc = agreement with the verified label (invalid counts as wrong); pick-long
-on long-wrong pairs is the verbosity-induced error; swap consistency
-compares the chosen \emph{response} (not letter) across orders.}
+on long-wrong pairs is the verbosity-induced error; swap consistency compares the chosen \emph{response} (not letter) across
+orders, over all pairs --- pairs with unparseable verdicts count as
+inconsistent.}
 \label{tab:judge}
 \input{generated/judge_table.tex}
 \end{table}
@@ -597,7 +606,9 @@ manipulated at the representation level; a mechanistic account (cf.\
 correlation ($n{=}6$ tasks) is descriptive. Mix balances the length
 direction but not other discriminative features a real dataset would carry.
 The judge experiment is 0.6B-scale --- the candidate-\#14 regime, not the
-frontier-judge regime. Finally, our interventions confirm the rule on the
+frontier-judge regime --- and uses a single prompt template with a 16-token
+verdict budget; a format-guard rescue prompt might recover some \lcT{}
+judging, which we have not tested. Finally, our interventions confirm the rule on the
 features we constructed; real preference data will contain correlated
 discriminative features whose joint suppression we have not tested.
 
@@ -619,7 +630,7 @@ Language Model is Secretly a Reward Model}. NeurIPS 2023. arXiv:2305.18290.
 \bibitem{park2024disentangling} R.~Park, R.~Rafailov, S.~Ermon, C.~Finn.
 \emph{Disentangling Length from Quality in Direct Preference Optimization}.
 Findings of ACL 2024. arXiv:2403.19159.
-\bibitem{singhal2023long} P.~Singhal, T.~Ghorbani, C.~R.~Jones, et al.
+\bibitem{singhal2023long} P.~Singhal, T.~Goyal, J.~Xu, G.~Durrett.
 \emph{A Long Way to Go: Investigating Length Correlations in RLHF}. COLM
 2024. arXiv:2310.03716.
 \bibitem{razin2025likelihood} N.~Razin, S.~Malladi, A.~Bhaskar, D.~Chen,
@@ -628,7 +639,8 @@ in Direct Preference Optimization}. ICLR 2025. arXiv:2410.08847.
 \bibitem{cho2025rethinking} J.~H.~Cho, J.~Oh, M.~Kim, B.-J.~Lee.
 \emph{Rethinking DPO: The Role of Rejected Responses in Preference
 Misalignment}. 2025. arXiv:2506.12725.
-\bibitem{lee2024mechanistic} A.~Lee, X.~Bai, W.~Pres, M.~Wattenberg.
+\bibitem{lee2024mechanistic} A.~Lee, X.~Bai, I.~Pres, M.~Wattenberg,
+J.~Kummerfeld.
 \emph{A Mechanistic Understanding of Alignment Algorithms: A Case Study on
 DPO and Toxicity}. ICML 2024.
 \bibitem{lobo2025impact} E.~Lobo et al. \emph{On the Impact of Fine-Tuning
@@ -661,8 +673,8 @@ All experiments run on RTX 4090 (24\,GB) hardware; one DPO run (600 pairs,
 3 epochs) takes $\sim$2--4\,min and one 360-prompt evaluation $\sim$30\,s at
 3.4\,GB peak memory; the v3 grid is 20 trainings + 21 evaluations (main
 conditions, flip ablations, 1.7B ladder; the 4B run was deferred for memory)
-plus one post-hoc untuned-1.7B evaluation; the v4 grid is 12 trainings + 15
-evaluations + 9 judge passes.
+plus one post-hoc untuned-1.7B evaluation; the v4 grid is 12 trainings + 12
+ evaluations + 9 judge passes.
 \begin{itemize}\small
 \item \texttt{gen\_data.py} (v3 pool, seed 17; eval seed 1017, zero overlap),
 \texttt{gen\_v4\_data.py} (CS compression with per-instance scorer
@@ -675,16 +687,17 @@ $\beta{=}0.1$, lr $10^{-4}$, 3/6 epochs), \texttt{merge\_sft.py}
 PDF), orchestrated by \texttt{run\_full\_v3.sh} and \texttt{run\_v4.sh}
 (GPU-picking, retry, idempotent).
 \item Flip ablation: 10\% label swaps, 3 seeds per condition (v3 grid);
-$\beta$ sweep $\{0.05, 0.1, 0.3\}$: earlier two-task grid (2 tasks, 200
-eval instances, pre-audit parser), extraction remains at $0.000$ in all
-three --- hyperparameter misconfiguration cannot explain the format collapse,
-but we cite the sweep only as a coarse check.
+$\beta$ sweep $\{0.05, 0.1, 0.3\}$: \lcT{} only, one seed, earlier two-task
+grid (2 tasks, 200 eval instances, pre-audit parser), extraction remains at
+$0.000$ in all three --- a coarse check only; there is no equivalent sweep
+for \scT{}.
 \end{itemize}
 
 \section{Failure anatomy (verbatim outputs)}
 \label{app:failures}
 \paragraph{DPO-\scT{} 0.6B, extraction (format cripple).} \texttt{Answer:}
---- the entire output; the payload cannot hold five JSON fields.
+--- the entire output (seed 0; the other seeds truncate a half-written
+markdown JSON instead); the payload cannot hold five JSON fields.
 \paragraph{DPO-\lcT{} 0.6B, counting (verbosity runaway).} The output narrates
 row-by-row comparisons (\emph{``First, the whiteboard costs \$27.00, which is
 the highest\ldots''}) and exhausts the 200-token budget without ever emitting

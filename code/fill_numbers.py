@@ -65,7 +65,7 @@ def main():
 
     # ---- family table (full tabular: \\input of a bare body breaks the
     # alignment scanner's lookahead for booktabs rules) ----
-    hdr = " & ".join(["Family", "Acc", "Inv.", "Tok."] + [TASK_LBL[t] for t in TASKS])
+    hdr = " & ".join(["Family", "Acc", "No-ans.", "Tok."] + [TASK_LBL[t] for t in TASKS])
     lines = [
         "\\begin{tabular}{lcccl cccccc}",
         "\\toprule",
