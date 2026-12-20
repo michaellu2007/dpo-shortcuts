@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.12.12)  15 DEC 2026 00:07
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.12.12)  19 DEC 2026 22:08
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -542,55 +542,55 @@ LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <9> not available
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <7> not available
 (Font)              Font shape `OT1/ptm/b/n' tried instead on input line 29.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <10> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 41.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 40.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <7.4> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 41.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 40.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <6> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 41.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 40.
  [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <10.95> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 95.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 99.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <8> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 95.
- [2]
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 99.
+ [2] [3]
 LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 2
-06.
+24.
 
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ts1ptm.fd
 File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
-) [3]
+)
 Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `cmtt' (encoding: OT1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-
+ [4]
 (./generated/family_table.tex
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <5> not available
 (Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1.
-) [4] (./generated/contrast_table.tex)
-<figs/fig_families.pdf, id=164, 520.34402pt x 231.26399pt>
+) [5] (./generated/contrast_table.tex)
+<figs/fig_families.pdf, id=190, 520.34402pt x 231.26399pt>
 File: figs/fig_families.pdf Graphic file (type pdf)
 <use figs/fig_families.pdf>
-Package pdftex.def Info: figs/fig_families.pdf  used on input line 346.
+Package pdftex.def Info: figs/fig_families.pdf  used on input line 381.
 (pdftex.def)             Requested size: 403.9896pt x 179.55943pt.
- [5]
-[6 <./figs/fig_families.pdf>]
-<figs/fig_mediation.pdf, id=235, 520.34402pt x 209.58301pt>
+ [6]
+[7 <./figs/fig_families.pdf>]
+<figs/fig_mediation.pdf, id=261, 693.792pt x 209.58301pt>
 File: figs/fig_mediation.pdf Graphic file (type pdf)
 <use figs/fig_mediation.pdf>
-Package pdftex.def Info: figs/fig_mediation.pdf  used on input line 410.
-(pdftex.def)             Requested size: 403.9896pt x 162.72575pt.
- [7] [8 <./figs/fig_mediation.pdf>]
+Package pdftex.def Info: figs/fig_mediation.pdf  used on input line 466.
+(pdftex.def)             Requested size: 403.9896pt x 122.03792pt.
+ [8 <./figs/fig_mediation.pdf>]
 (./generated/judge_table.tex)
-<figs/fig_judge.pdf, id=290, 520.34402pt x 216.81pt>
+<figs/fig_judge.pdf, id=309, 520.34402pt x 216.81pt>
 File: figs/fig_judge.pdf Graphic file (type pdf)
 <use figs/fig_judge.pdf>
-Package pdftex.def Info: figs/fig_judge.pdf  used on input line 515.
+Package pdftex.def Info: figs/fig_judge.pdf  used on input line 573.
 (pdftex.def)             Requested size: 403.9896pt x 168.33698pt.
- [9 <./figs/fig_judge.pdf>] [10] [11]
-Underfull \hbox (badness 1014) in paragraph at lines 682--689
+ [9] [10 <./figs/fig_judge.pdf>] [11] [12]
+Underfull \hbox (badness 1014) in paragraph at lines 763--770
 []\OT1/cmtt/m/n/10 train[]dpo.py\OT1/ptm/m/n/10 , \OT1/cmtt/m/n/10 train[]sft.p
 y \OT1/ptm/m/n/10 (LoRA $\OML/ztmcm/m/it/10 r[]\OT1/ztmcm/m/n/10 16$\OT1/ptm/m/
 n/10 , $\OML/ztmcm/m/it/10 ^^L[]\OT1/ztmcm/m/n/10 0\OML/ztmcm/m/it/10 :\OT1/ztm
@@ -598,18 +598,18 @@ cm/m/n/10 1$\OT1/ptm/m/n/10 , lr $\OT1/ztmcm/m/n/10 10[]$\OT1/ptm/m/n/10 , 3/6
 epochs), \OT1/cmtt/m/n/10 merge[]sft.py \OT1/ptm/m/n/10 (SFT-init
  []
 
-[12] [13] (./report.aux)
+[13] [14] (./report.aux)
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: D7AA538D05DE94899723CE008043BC5A;3461.
+(rerunfilecheck)             Checksum: FC2060F610F2D330CF2D8564C616ADE4;3466.
  ) 
 Here is how much of TeX's memory you used:
- 13573 strings out of 480247
- 218462 string characters out of 5896150
- 563754 words of memory out of 5000000
- 31222 multiletter control sequences out of 15000+600000
- 528846 words of font info for 144 fonts, out of 8000000 for 9000
+ 13583 strings out of 480247
+ 218690 string characters out of 5896150
+ 557332 words of memory out of 5000000
+ 31229 multiletter control sequences out of 15000+600000
+ 527016 words of font info for 140 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 60i,11n,63p,1003b,498s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 60i,11n,63p,1003b,500s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texliv
 e/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texm
 f-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/
@@ -619,10 +619,10 @@ urw/symbol/usyr.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/symbol/usyr.
 pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share
 /texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-
 dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on report.pdf (13 pages, 191640 bytes).
+Output written on report.pdf (14 pages, 197032 bytes).
 PDF statistics:
- 442 PDF objects out of 1000 (max. 8388607)
- 274 compressed objects within 3 object streams
- 81 named destinations out of 1000 (max. 500000)
+ 466 PDF objects out of 1000 (max. 8388607)
+ 297 compressed objects within 3 object streams
+ 88 named destinations out of 1000 (max. 500000)
  22696 words of extra memory for PDF output out of 24883 (max. 10000000)
 

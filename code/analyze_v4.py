@@ -215,19 +215,22 @@ def main():
     fig.savefig(FIGS / "fig_families.pdf")
     fig.savefig(FIGS / "fig_families.png", dpi=150)
 
-    # fig 2: mediation picture — draft rate vs damage per task
+    # fig 2: mediation picture — draft rate vs SFT-SC and DPO-SC damage per task
     med = json.load(open(RUNS / "v4" / "mediation.json"))
     rows = med["prediction_rows"]
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=False)
+    fig, axes = plt.subplots(1, 3, figsize=(9.6, 2.9), sharey=False)
     ts = [r["task"] for r in rows]
     axes[0].bar(ts, [r["base_draft_rate"] for r in rows], color="#4C72B0")
     axes[0].set_title("base model drafting rate", fontsize=9)
-    axes[0].set_ylim(0, 1)
+    axes[0].set_ylim(-0.8, 1)
+    for axx, key, title in [(axes[1], "sc_damage", "SFT-SC damage (base − SFT-SC)"),
+                            (axes[2], "dpo_sc_damage", "DPO-SC damage (base − DPO-SC)")]:
+        axx.bar(ts, [r[key] for r in rows],
+                color=["#C44E52" if r[key] > 0 else "#4C72B0" for r in rows])
+        axx.set_title(title, fontsize=9)
+        axx.set_ylim(-0.8, 1)
+        axx.tick_params(axis="x", rotation=45, labelsize=7)
     axes[0].tick_params(axis="x", rotation=45, labelsize=7)
-    axes[1].bar(ts, [r["sc_damage"] for r in rows],
-                color=["#C44E52" if r["sc_damage"] > 0 else "#4C72B0" for r in rows])
-    axes[1].set_title("SFT-SC damage (base − SFT-SC)", fontsize=9)
-    axes[1].tick_params(axis="x", rotation=45, labelsize=7)
     for axx in axes:
         axx.axhline(0, color="k", lw=0.6)
     fig.tight_layout()

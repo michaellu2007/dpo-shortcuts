@@ -24,24 +24,29 @@
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
 \newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
 \citation{singhal2023long}
+\citation{dubois2024length}
 \citation{park2024disentangling}
 \citation{meng2024simpo}
+\@writefile{toc}{\contentsline {paragraph}{Contributions.}{2}{section*.1}\protected@file@percent }
 \citation{razin2025likelihood}
 \citation{cho2025rethinking}
 \citation{lee2024mechanistic}
-\@writefile{toc}{\contentsline {paragraph}{Contributions.}{2}{section*.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}Related work}{2}{section.2}\protected@file@percent }
-\newlabel{sec:related}{{2}{2}{Related work}{section.2}{}}
-\@writefile{toc}{\contentsline {paragraph}{Length bias.}{2}{section*.2}\protected@file@percent }
+\citation{pal2024smaug}
+\citation{feng2024limitations}
 \citation{lobo2025impact}
 \citation{wei2022cot}
+\citation{nayab2024concise}
 \citation{fatemi2025concise}
+\citation{hsieh2023distilling}
 \citation{zhang2024cpo}
 \citation{lahlou2025port}
+\citation{hong2024orpo}
 \citation{thinkingmachines2025}
 \citation{zheng2023judging}
 \citation{panickssery2024self}
-\citation{qwen3}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related work}{3}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{2}{3}{Related work}{section.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Length bias.}{3}{section*.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{What DPO's gradient actually does.}{3}{section*.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Fine-tuning vs.\ reasoning.}{3}{section*.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Preference optimization for reasoning.}{3}{section*.5}\protected@file@percent }
@@ -49,51 +54,56 @@
 \@writefile{toc}{\contentsline {section}{\numberline {3}Experimental design}{3}{section.3}\protected@file@percent }
 \newlabel{sec:setup}{{3}{3}{Experimental design}{section.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Tasks and the mirror construction}{3}{subsection.3.1}\protected@file@percent }
+\citation{qwen3}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Training matrix}{4}{subsection.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}v4 interventions}{4}{subsection.3.3}\protected@file@percent }
-\newlabel{sec:v4design}{{3.3}{4}{v4 interventions}{subsection.3.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Verifier audit and rescoring}{4}{subsection.3.4}\protected@file@percent }
-\newlabel{sec:verifier}{{3.4}{4}{Verifier audit and rescoring}{subsection.3.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Intervention arms}{4}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:v4design}{{3.3}{4}{Intervention arms}{subsection.3.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Verifier audit and rescoring}{5}{subsection.3.4}\protected@file@percent }
+\newlabel{sec:verifier}{{3.4}{5}{Verifier audit and rescoring}{subsection.3.4}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {4}Results}{5}{section.4}\protected@file@percent }
 \newlabel{sec:results}{{4}{5}{Results}{section.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.1}The deletion signature}{5}{subsection.4.1}\protected@file@percent }
 \newlabel{sec:signature}{{4.1}{5}{The deletion signature}{subsection.4.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Held-out accuracy by task (fraction exact match), 360 instances; seed mean $\pm $ sd where 3 seeds exist (DPO seed variance is large; ranges in the text). All numbers post verifier audit. Tokens = mean generated tokens. No-ans.\ = outputs with no extractable \texttt  {Answer:} payload; the scorer additionally flags unparseable payloads as invalid --- for DPO-\textsc  {sc}{} 0.6B that flag is $51\%$, and $67\%$ of its outputs echo the answer template instead of producing an answer, so its $0.00$ cells are mostly absent answers rather than wrong arithmetic.\relax }}{5}{table.caption.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Held-out accuracy by task (fraction exact match), 360 instances; seed mean $\pm $ sd where 3 seeds exist (DPO seed variance is large; ranges in the text). All numbers post verifier audit. Tokens = mean generated tokens. No-ans.\ = outputs with no extractable \texttt  {Answer:} payload; the scorer additionally flags unparseable payloads as invalid --- for DPO-\textsc  {sc}{} 0.6B that flag is $51\%$, and $67\%$ of all its outputs ($81\%$ of the invalid ones) echo the answer template instead of producing an answer, so its $0.00$ cells are mostly absent answers rather than wrong arithmetic.\relax }}{5}{table.caption.7}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{tab:family}{{1}{5}{Held-out accuracy by task (fraction exact match), 360 instances; seed mean $\pm $ sd where 3 seeds exist (DPO seed variance is large; ranges in the text). All numbers post verifier audit. Tokens = mean generated tokens. No-ans.\ = outputs with no extractable \texttt {Answer:} payload; the scorer additionally flags unparseable payloads as invalid --- for DPO-\scT {} 0.6B that flag is $51\%$, and $67\%$ of its outputs echo the answer template instead of producing an answer, so its $0.00$ cells are mostly absent answers rather than wrong arithmetic.\relax }{table.caption.7}{}}
+\newlabel{tab:family}{{1}{5}{Held-out accuracy by task (fraction exact match), 360 instances; seed mean $\pm $ sd where 3 seeds exist (DPO seed variance is large; ranges in the text). All numbers post verifier audit. Tokens = mean generated tokens. No-ans.\ = outputs with no extractable \texttt {Answer:} payload; the scorer additionally flags unparseable payloads as invalid --- for DPO-\scT {} 0.6B that flag is $51\%$, and $67\%$ of all its outputs ($81\%$ of the invalid ones) echo the answer template instead of producing an answer, so its $0.00$ cells are mostly absent answers rather than wrong arithmetic.\relax }{table.caption.7}{}}
 \@writefile{toc}{\contentsline {paragraph}{(1) Short-preference poisoning is below-baseline.}{5}{section*.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{(2) Long-preference redistributes, not improves.}{5}{section*.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{(3) The contrastive term is the problem on identical data.}{5}{section*.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Ablations: the model follows the labels in either direction.}{5}{section*.11}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Key contrasts (paired bootstrap over 360 held-out instances, conditioned on seeds; see Limitations). $^{**}$: $p<0.01$.\relax }}{6}{table.caption.12}\protected@file@percent }
-\newlabel{tab:contrast}{{2}{6}{Key contrasts (paired bootstrap over 360 held-out instances, conditioned on seeds; see Limitations). $^{**}$: $p<0.01$.\relax }{table.caption.12}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Total held-out accuracy by family. Red: preference conditions from base; green: direction-balanced Mix; purple: DPO anchored on SFT.\relax }}{6}{figure.caption.13}\protected@file@percent }
-\newlabel{fig:families}{{1}{6}{Total held-out accuracy by family. Red: preference conditions from base; green: direction-balanced Mix; purple: DPO anchored on SFT.\relax }{figure.caption.13}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Mediation: the drafts are the load-bearing wall}{7}{subsection.4.2}\protected@file@percent }
-\newlabel{sec:mediation}{{4.2}{7}{Mediation: the drafts are the load-bearing wall}{subsection.4.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Anchoring: SFT-anchored DPO, the standard pipeline}{7}{subsection.4.3}\protected@file@percent }
-\newlabel{sec:anchoring}{{4.3}{7}{Anchoring: SFT-anchored DPO, the standard pipeline}{subsection.4.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Left: base-model drafting rate per task (the ``narration is load-bearing'' behavioral axis). Right: SFT-\textsc  {sc}{} damage (untuned $-$ SFT-\textsc  {sc}{}). The only collapse is the only drafting-dependent task.\relax }}{8}{figure.caption.14}\protected@file@percent }
-\newlabel{fig:mediation}{{2}{8}{Left: base-model drafting rate per task (the ``narration is load-bearing'' behavioral axis). Right: SFT-\scT {} damage (untuned $-$ SFT-\scT {}). The only collapse is the only drafting-dependent task.\relax }{figure.caption.14}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Constructive fix: compressed-but-complete supervision}{8}{subsection.4.4}\protected@file@percent }
-\newlabel{sec:cs}{{4.4}{8}{Constructive fix: compressed-but-complete supervision}{subsection.4.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Direction-balanced pairs (Mix)}{8}{subsection.4.5}\protected@file@percent }
-\newlabel{sec:mix}{{4.5}{8}{Direction-balanced pairs (Mix)}{subsection.4.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{(2) Long-preference redistributes, not improves.}{6}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{(3) The contrastive term is the problem on identical data.}{6}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Ablations: the model follows the labels in either direction.}{6}{section*.11}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Key contrasts (paired bootstrap over 360 held-out instances, conditioned on seeds; see Limitations). $^{**}$: $p<0.01$ (all starred rows are $p<0.001$). The two anchored-vs-from-base rows are starred by the same instance-level test but fall within seed spread and are not interpreted (Section\nobreakspace  {}\ref  {sec:anchoring}).\relax }}{6}{table.caption.12}\protected@file@percent }
+\newlabel{tab:contrast}{{2}{6}{Key contrasts (paired bootstrap over 360 held-out instances, conditioned on seeds; see Limitations). $^{**}$: $p<0.01$ (all starred rows are $p<0.001$). The two anchored-vs-from-base rows are starred by the same instance-level test but fall within seed spread and are not interpreted (Section~\ref {sec:anchoring}).\relax }{table.caption.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Mediation: the drafts are the load-bearing wall}{6}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:mediation}{{4.2}{6}{Mediation: the drafts are the load-bearing wall}{subsection.4.2}{}}
+\citation{razin2025likelihood}
+\citation{pal2024smaug}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Total held-out accuracy by family. Red: preference conditions from base; green: direction-balanced Mix; purple: DPO anchored on SFT.\relax }}{7}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:families}{{1}{7}{Total held-out accuracy by family. Red: preference conditions from base; green: direction-balanced Mix; purple: DPO anchored on SFT.\relax }{figure.caption.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Left: base-model drafting rate per task (the ``narration is load-bearing'' behavioral axis). Middle: SFT-\textsc  {sc}{} damage (untuned $-$ SFT-\textsc  {sc}{}); the only collapse is the only drafting-dependent task. Right: DPO-\textsc  {sc}{} damage on the same axis --- drafting is erased just as completely, but the damage is not selective.\relax }}{8}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:mediation}{{2}{8}{Left: base-model drafting rate per task (the ``narration is load-bearing'' behavioral axis). Middle: SFT-\scT {} damage (untuned $-$ SFT-\scT {}); the only collapse is the only drafting-dependent task. Right: DPO-\scT {} damage on the same axis --- drafting is erased just as completely, but the damage is not selective.\relax }{figure.caption.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Anchoring: SFT-anchored DPO, the standard pipeline}{8}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:anchoring}{{4.3}{8}{Anchoring: SFT-anchored DPO, the standard pipeline}{subsection.4.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Constructive fix: compressed-but-complete supervision}{9}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:cs}{{4.4}{9}{Constructive fix: compressed-but-complete supervision}{subsection.4.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Direction-balanced pairs (Mix)}{9}{subsection.4.5}\protected@file@percent }
+\newlabel{sec:mix}{{4.5}{9}{Direction-balanced pairs (Mix)}{subsection.4.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Judging: a stubborn base prior and a format wall}{9}{subsection.4.6}\protected@file@percent }
 \newlabel{sec:judge}{{4.6}{9}{Judging: a stubborn base prior and a format wall}{subsection.4.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Judge behavior (720 held-out pairs per model, both A/B orders; seed 0). Acc = agreement with the verified label (invalid counts as wrong); pick-long on long-wrong pairs is the verbosity-induced error; swap consistency compares the chosen \emph  {response} (not letter) across orders, over all pairs --- pairs with unparseable verdicts count as inconsistent.\relax }}{9}{table.caption.15}\protected@file@percent }
-\newlabel{tab:judge}{{3}{9}{Judge behavior (720 held-out pairs per model, both A/B orders; seed 0). Acc = agreement with the verified label (invalid counts as wrong); pick-long on long-wrong pairs is the verbosity-induced error; swap consistency compares the chosen \emph {response} (not letter) across orders, over all pairs --- pairs with unparseable verdicts count as inconsistent.\relax }{table.caption.15}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Pick-the-longer rate by training condition. On long-wrong pairs (red) picking long is an error; the ``long right'' series is correct by construction. The DPO-\textsc  {lc}{} points sit at $0.00$ because $100\%$ of their verdicts are unparseable --- an absence of judging, not an absence of bias.\relax }}{9}{figure.caption.16}\protected@file@percent }
-\newlabel{fig:judge}{{3}{9}{Pick-the-longer rate by training condition. On long-wrong pairs (red) picking long is an error; the ``long right'' series is correct by construction. The DPO-\lcT {} points sit at $0.00$ because $100\%$ of their verdicts are unparseable --- an absence of judging, not an absence of bias.\relax }{figure.caption.16}{}}
 \@writefile{toc}{\contentsline {paragraph}{(1) The base model is already the length-biased judge that candidate \#14 worried about.}{9}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{(2) Training does not measurably increase the bias in the direction we can test.}{9}{section*.18}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Judge behavior (720 held-out pairs per model, both A/B orders; seed 0). Acc = agreement with the verified label (invalid counts as wrong); pick-long on long-wrong pairs is the verbosity-induced error; swap consistency compares the chosen \emph  {response} (not letter) across orders, over all pairs --- pairs with unparseable verdicts count as inconsistent.\relax }}{10}{table.caption.15}\protected@file@percent }
+\newlabel{tab:judge}{{3}{10}{Judge behavior (720 held-out pairs per model, both A/B orders; seed 0). Acc = agreement with the verified label (invalid counts as wrong); pick-long on long-wrong pairs is the verbosity-induced error; swap consistency compares the chosen \emph {response} (not letter) across orders, over all pairs --- pairs with unparseable verdicts count as inconsistent.\relax }{table.caption.15}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Pick-the-longer rate by training condition. On long-wrong pairs (red) picking long is an error; the ``long right'' series is correct by construction. The DPO-\textsc  {lc}{} points sit at $0.00$ because $100\%$ of their verdicts are unparseable --- an absence of judging, not an absence of bias.\relax }}{10}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:judge}{{3}{10}{Pick-the-longer rate by training condition. On long-wrong pairs (red) picking long is an error; the ``long right'' series is correct by construction. The DPO-\lcT {} points sit at $0.00$ because $100\%$ of their verdicts are unparseable --- an absence of judging, not an absence of bias.\relax }{figure.caption.16}{}}
 \citation{lee2024mechanistic}
-\@writefile{toc}{\contentsline {paragraph}{(2) Training does not measurably increase the bias in the direction we can test.}{10}{section*.18}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{(3) The long-preference models cannot judge at all.}{10}{section*.19}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{10}{section.5}\protected@file@percent }
-\newlabel{sec:discussion}{{5}{10}{Discussion}{section.5}{}}
-\@writefile{toc}{\contentsline {paragraph}{The rule in one sentence.}{10}{section*.20}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Prescriptions.}{10}{section*.21}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Status of the rule and its predictions.}{10}{section*.22}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{(3) The long-preference models cannot judge at all.}{11}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{11}{section.5}\protected@file@percent }
+\newlabel{sec:discussion}{{5}{11}{Discussion}{section.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{The rule in one sentence.}{11}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Prescriptions.}{11}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Status of the rule and its predictions.}{11}{section*.22}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Limitations}{11}{section.6}\protected@file@percent }
+\newlabel{sec:limitations}{{6}{11}{Limitations}{section.6}{}}
 \bibcite{rafailov2023dpo}{1}
 \bibcite{park2024disentangling}{2}
 \bibcite{singhal2023long}{3}
@@ -104,21 +114,25 @@
 \bibcite{wei2022cot}{8}
 \bibcite{zhang2024cpo}{9}
 \bibcite{lahlou2025port}{10}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Limitations}{11}{section.6}\protected@file@percent }
-\newlabel{sec:limitations}{{6}{11}{Limitations}{section.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{11}{section.7}\protected@file@percent }
 \bibcite{meng2024simpo}{11}
 \bibcite{zheng2023judging}{12}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{12}{section.7}\protected@file@percent }
 \bibcite{panickssery2024self}{13}
 \bibcite{fatemi2025concise}{14}
 \bibcite{thinkingmachines2025}{15}
-\bibcite{qwen3}{16}
-\@writefile{toc}{\contentsline {section}{\numberline {A}Reproducibility}{12}{appendix.A}\protected@file@percent }
-\newlabel{app:repro}{{A}{12}{Reproducibility}{appendix.A}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {B}Failure anatomy (verbatim outputs)}{12}{appendix.B}\protected@file@percent }
-\newlabel{app:failures}{{B}{12}{Failure anatomy (verbatim outputs)}{appendix.B}{}}
-\@writefile{toc}{\contentsline {paragraph}{DPO-\textsc  {sc}{} 0.6B, extraction (format cripple).}{12}{section*.24}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{DPO-\textsc  {lc}{} 0.6B, counting (verbosity runaway).}{12}{section*.25}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{DPO-\textsc  {sc}{} 1.7B, word problems (template echo; the audit's main case).}{12}{section*.26}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{DPO-\textsc  {sc}{} 1.7B, extraction (format tic).}{13}{section*.27}\protected@file@percent }
-\gdef \@abspage@last{13}
+\bibcite{dubois2024length}{16}
+\bibcite{pal2024smaug}{17}
+\bibcite{feng2024limitations}{18}
+\bibcite{nayab2024concise}{19}
+\bibcite{hsieh2023distilling}{20}
+\bibcite{hong2024orpo}{21}
+\bibcite{qwen3}{22}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Reproducibility}{13}{appendix.A}\protected@file@percent }
+\newlabel{app:repro}{{A}{13}{Reproducibility}{appendix.A}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Failure anatomy (verbatim outputs)}{13}{appendix.B}\protected@file@percent }
+\newlabel{app:failures}{{B}{13}{Failure anatomy (verbatim outputs)}{appendix.B}{}}
+\@writefile{toc}{\contentsline {paragraph}{DPO-\textsc  {sc}{} 0.6B, extraction (format cripple).}{13}{section*.24}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{DPO-\textsc  {lc}{} 0.6B, counting (verbosity runaway).}{14}{section*.25}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{DPO-\textsc  {sc}{} 1.7B, word problems (template echo; the audit's main case).}{14}{section*.26}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{DPO-\textsc  {sc}{} 1.7B, extraction (format tic).}{14}{section*.27}\protected@file@percent }
+\gdef \@abspage@last{14}

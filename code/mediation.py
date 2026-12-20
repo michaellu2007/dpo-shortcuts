@@ -100,12 +100,15 @@ def main():
         lc = table["sft_lc"]["tasks"][t]
         d_sc = base[t]["acc"] - sc["acc"]
         d_lc = base[t]["acc"] - lc["acc"]
+        d_dpo_sc = base[t]["acc"] - table["dpo_sc"]["tasks"][t]["acc"]
         rows.append({
             "task": t,
             "base_acc": base[t]["acc"],
             "base_draft_rate": base[t]["draft_rate"],
             "sft_sc_acc": sc["acc"], "sft_sc_draft_rate": sc["draft_rate"],
             "sft_lc_acc": lc["acc"],
+            "dpo_sc_acc": table["dpo_sc"]["tasks"][t]["acc"],
+            "dpo_sc_damage": d_dpo_sc,
             "sc_damage": d_sc, "lc_damage": d_lc,
             "predicted_sc_order": -base[t]["draft_rate"],  # higher draft rate -> more damage
         })
@@ -135,9 +138,13 @@ def main():
     lc_rho = spearman([r["base_draft_rate"] for r in rows],
                       [r["lc_damage"] for r in rows])
 
+    dpo_sc_rho = spearman([r["base_draft_rate"] for r in rows],
+                          [r["dpo_sc_damage"] for r in rows])
+
     result = {"draft_chars_threshold": DRAFT_CHARS, "families": table,
               "prediction_rows": rows, "spearman_sc_damage_vs_draft": sc_rho,
-              "spearman_lc_damage_vs_draft": lc_rho}
+              "spearman_lc_damage_vs_draft": lc_rho,
+              "spearman_dpo_sc_damage_vs_draft": dpo_sc_rho}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, indent=1))
 
@@ -155,7 +162,8 @@ def main():
     for r in rows:
         print(f"  {r['task']:<10} base={r['base_acc']:.2f} draft={r['base_draft_rate']:.2f} "
               f"sft_sc={r['sft_sc_acc']:.2f} damage={r['sc_damage']:+.2f}")
-    print(f"\nSpearman(base draft rate, SC damage) = {sc_rho:.2f}")
+    print(f"\nSpearman(base draft rate, SFT-SC damage) = {sc_rho:.2f}")
+    print(f"Spearman(base draft rate, DPO-SC damage) = {dpo_sc_rho:.2f}")
     print(f"Spearman(base draft rate, LC damage) = {lc_rho:.2f}")
 
 

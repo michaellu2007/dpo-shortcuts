@@ -76,7 +76,7 @@ def main():
         if fam not in stats:
             continue
         s = stats[fam]
-        acc = f"{s['acc_mean']:.3f}" + (f"\\tiny\\,$\\pm${s['acc_seed_std']:.3f}" if s["acc_seed_std"] else "")
+        acc = f"{s['acc_mean']:.3f}" + (f"\\scriptsize\\,$\\pm${s['acc_seed_std']:.3f}" if s["acc_seed_std"] else "")
         cells = " & ".join(fmt(s["per_task"][t]) for t in TASKS)
         lines.append(f"{lbl} & {acc} & {fmt(s['invalid'])} & {mean_tokens(fam):.0f} & {cells} \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
@@ -215,6 +215,7 @@ def main():
         m.append(macro("BaseTBWPAcc", fmt(fams["base_17b"]["tasks"]["wordprob"]["acc"])))
         m.append(macro("BaseTBWPDraft", fmt(fams["base_17b"]["tasks"]["wordprob"]["draft_rate"])))
     m.append(macro("SpearmanSC", fmt(med["spearman_sc_damage_vs_draft"], 2)))
+    m.append(macro("SpearmanDpoSC", fmt(med["spearman_dpo_sc_damage_vs_draft"], 2)))
 
     # judge macros
     jd = tables["judges"]
