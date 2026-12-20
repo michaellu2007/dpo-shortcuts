@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.2)  20 DEC 2026 16:40
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.2)  20 DEC 2026 17:58
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -542,23 +542,29 @@ LaTeX Font Info:    Trying to load font information for U+lasy on input line 38
 (c:/Users/Administrator/texlive/2026/texmf-dist/tex/latex/base/ulasy.fd
 File: ulasy.fd 1998/08/17 v2.2e LaTeX symbol font definitions
 )
-Underfull \vbox (badness 6396) has occurred while \output is active []
+Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [1{c:/Users/Administrator/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdfte
-x.map}{c:/Users/Administrator/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.e
-nc}
+
+Underfull \hbox (badness 1448) in paragraph at lines 52--53
+[]\T1/ptm/b/n/10.95 (+20) A working-memory dele-tion rule, con-
+ []
+
+
+Underfull \hbox (badness 2744) in paragraph at lines 52--53
+\T1/ptm/m/n/10.95 (+20) only word prob-lems ($\OT1/cmr/m/n/10.95 0\OML/cmm/m/it
+/10.95 :\OT1/cmr/m/n/10.95 67[]0\OML/cmm/m/it/10.95 :\OT1/cmr/m/n/10.95 01$\T1/
+ptm/m/n/10.95 (+20) ) while
+ []
+
+[1{c:/Users/Administrator/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex
+.map}{c:/Users/Administrator/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.en
+c}
 
 
 
 ]
-Underfull \hbox (badness 10000) in paragraph at lines 54--55
-[]\T1/ptm/b/n/10.95 (+20) Constructive fixes con-firm the rule.
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 54--55
-\T1/ptm/m/n/10.95 (+20) Compressed-complete \T1/ptm/m/sc/10.95 (+20) sft\T1/ptm
-/m/n/10.95 (+20) -\T1/ptm/m/sc/10.95 (+20) cs \T1/ptm/m/n/10.95 (+20) matches
+Underfull \hbox (badness 2088) in paragraph at lines 53--54
+[]\T1/ptm/b/n/10.95 (+20) Decoupling op-ti-miza-tion col-lapse from
  []
 
 
@@ -577,75 +583,61 @@ Underfull \hbox (badness 2521) in paragraph at lines 73--74
 \T1/ptm/m/n/10.95 (+20) Six seeded, dedu-pli-cated gen-er-a-tors pro-duce
  []
 
-LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 7
-8.
+[2]
+Underfull \hbox (badness 1237) in paragraph at lines 91--92
+\T1/pcr/m/n/10.95 re.findall \T1/ptm/m/n/10.95 (+20) with a greedy \T1/pcr/m/n/
+10.95 DOTALL \T1/ptm/m/n/10.95 (+20) group
+ []
+
+(./generated/family_table.tex)
+<figs/fig_families.pdf, id=204, 520.34402pt x 231.26399pt>
+File: figs/fig_families.pdf Graphic file (type pdf)
+<use figs/fig_families.pdf>
+Package pdftex.def Info: figs/fig_families.pdf  used on input line 115.
+(pdftex.def)             Requested size: 197.17618pt x 87.6342pt.
+ [3 <./figs/fig_families.pdf>]
+<figs/fig_mediation.pdf, id=267, 693.792pt x 209.58301pt>
+File: figs/fig_mediation.pdf Graphic file (type pdf)
+<use figs/fig_mediation.pdf>
+Package pdftex.def Info: figs/fig_mediation.pdf  used on input line 127.
+(pdftex.def)             Requested size: 359.63979pt x 108.6416pt.
+LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 1
+44.
+
 (c:/Users/Administrator/texlive/2026/texmf-dist/tex/latex/psnfss/ts1ptm.fd
 File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
 )
-Underfull \hbox (badness 10000) in paragraph at lines 81--82
-\T1/ptm/m/n/10.95 (+20) (60/task, seed 1017, zero train/eval over-
+Underfull \hbox (badness 5924) in paragraph at lines 145--146
+\T1/ptm/m/sc/10.95 (+20) lc \T1/ptm/m/n/10.95 (+20) re-cov-ers to base-line par
+-ity ($\OT1/cmr/m/n/10.95 0\OML/cmm/m/it/10.95 :\OT1/cmr/m/n/10.95 942$\T1/ptm/
+m/n/10.95 (+20) ,
+ []
+
+[4]
+Underfull \hbox (badness 4013) in paragraph at lines 156--157
+ []\T1/ptm/b/n/10.95 (+20) Compressed-complete su-per-vi-sion (\T1/ptm/b/sc/10.
+95 (+20) sft\T1/ptm/b/n/10.95 (+20) -\T1/ptm/b/sc/10.95 (+20) cs\T1/ptm/b/n/10.
+95 (+20) ).[]
  []
 
 
-Underfull \hbox (badness 7099) in paragraph at lines 81--82
-\T1/ptm/m/n/10.95 (+20) lap), greedy de-cod-ing (max 200 new to-
+Underfull \hbox (badness 1082) in paragraph at lines 156--157
+\T1/ptm/m/n/10.95 (+20) 28,723 unique 1-epoch com-ple-tion to-kens vs.
  []
 
-
-Underfull \hbox (badness 8189) in paragraph at lines 81--82
-\T1/ptm/m/n/10.95 (+20) kens), think-ing mode dis-abled ev-ery-where
- []
-
-
-Underfull \hbox (badness 2762) in paragraph at lines 81--82
-\T1/ptm/m/n/10.95 (+20) (\T1/pcr/m/n/10.95 enable_thinking=False\T1/ptm/m/n/10.
-95 (+20) ), and iden-ti-cal
- []
-
-[2] (./generated/family_table.tex)
-Underfull \hbox (badness 1983) in paragraph at lines 115--116
-\T1/ptm/b/n/10.95 (+20) line.[] \T1/ptm/m/sc/10.95 (+20) dpo\T1/ptm/m/n/10.95 (
-+20) -\T1/ptm/m/sc/10.95 (+20) sc \T1/ptm/m/n/10.95 (+20) drops to 0.083 vs. 0.
-453 un-
- []
-
-
-Underfull \hbox (badness 2027) in paragraph at lines 115--116
-\T1/ptm/m/n/10.95 (+20) tuned ($\OT1/cmr/m/n/10.95 ^^A = \OMS/cmsy/m/n/10.95 ^^
-@\OT1/cmr/m/n/10.95 0\OML/cmm/m/it/10.95 :\OT1/cmr/m/n/10.95 369$\T1/ptm/m/n/10
-.95 (+20) , $\OML/cmm/m/it/10.95 p < \OT1/cmr/m/n/10.95 0\OML/cmm/m/it/10.95 :\
-OT1/cmr/m/n/10.95 001$\T1/ptm/m/n/10.95 (+20) ; seeds
- []
-
-<figs/fig_families.pdf, id=201, 520.34402pt x 231.26399pt>
-File: figs/fig_families.pdf Graphic file (type pdf)
-<use figs/fig_families.pdf>
-Package pdftex.def Info: figs/fig_families.pdf  used on input line 125.
-(pdftex.def)             Requested size: 197.17618pt x 87.6342pt.
-[3]
-<figs/fig_mediation.pdf, id=214, 693.792pt x 209.58301pt>
-File: figs/fig_mediation.pdf Graphic file (type pdf)
-<use figs/fig_mediation.pdf>
-Package pdftex.def Info: figs/fig_mediation.pdf  used on input line 139.
-(pdftex.def)             Requested size: 359.63979pt x 108.6416pt.
-
-Underfull \hbox (badness 2368) in paragraph at lines 147--148
-\T1/ptm/m/n/10.95 (+20) scale had res-cued DPO. Eval-u-at-ing un-tuned
- []
-
-[4 <./figs/fig_families.pdf>] (./generated/judge_table.tex)
-<figs/fig_judge.pdf, id=279, 520.34402pt x 216.81pt>
+(./generated/judge_table.tex)
+<figs/fig_judge.pdf, id=281, 520.34402pt x 216.81pt>
 File: figs/fig_judge.pdf Graphic file (type pdf)
 <use figs/fig_judge.pdf>
 Package pdftex.def Info: figs/fig_judge.pdf  used on input line 173.
-(pdftex.def)             Requested size: 186.22455pt x 77.59499pt.
+(pdftex.def)             Requested size: 181.84189pt x 75.76884pt.
  [5 <./figs/fig_mediation.pdf> <./figs/fig_judge.pdf>] [6] (./report.bbl
-Underfull \hbox (badness 1194) in paragraph at lines 73--77
+Underfull \hbox (badness 1194) in paragraph at lines 74--78
 \T1/ptm/m/n/10 (+20) SimPO: Sim-ple pref-er-ence op-ti-miza-tion with a
  []
 
 
-Underfull \hbox (badness 1028) in paragraph at lines 104--109
+Underfull \hbox (badness 1028) in paragraph at lines 105--110
 []\T1/ptm/m/n/10 (+20) Ryan Park, Rafael Rafailov, Ste-fano Er-mon, and
  []
 
@@ -653,24 +645,53 @@ Underfull \hbox (badness 1028) in paragraph at lines 104--109
 
 ]
 Underfull \hbox (badness 10000) in paragraph at lines 217--218
- []\T1/ptm/b/n/10.95 (+20) Code, splits, and ar-ti-fact trace-abil-ity.[]
+ []\T1/ptm/b/n/10.95 (+20) Code, splits, and ar-ti-fact trace-abil-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 217--218
-\T1/ptm/m/n/10.95 (+20) Ev-ery script and pipeline con-fig-u-ra-tion
+\T1/ptm/b/n/10.95 (+20) ity.[] \T1/ptm/m/n/10.95 (+20) All code and run ledgers
+ are
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 217--218
-\T1/ptm/m/n/10.95 (+20) is tracked at [][]$\T1/pcr/m/n/10.95 https : / / github
- . com /
+\T1/ptm/m/n/10.95 (+20) tracked at [][]$\T1/pcr/m/n/10.95 https : / / github . 
+com /
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 217--218
 \T1/pcr/m/n/10.95 michaellu2007 / dpo-[]shortcuts$[][] \T1/ptm/m/n/10.95 (+20) 
-(full
+(de-
+ []
+
+
+Underfull \hbox (badness 3088) in paragraph at lines 220--221
+\OMS/cmsy/m/n/10.95 ^^B$ \T1/ptm/m/n/10.95 (+20) 100 train pairs/cond, seed 17;
+ 360
+ []
+
+
+Underfull \hbox (badness 1596) in paragraph at lines 220--221
+\T1/ptm/m/n/10.95 (+20) eval prompts, seed 1017, zero over-lap);
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 221--222
+[]\T1/ptm/b/n/10.95 (+20) Training & eval: \T1/pcr/m/n/10.95 train_dpo.py\T1/pt
+m/m/n/10.95 (+20) ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 221--222
+\T1/pcr/m/n/10.95 train_dpo_v5.py \T1/ptm/m/n/10.95 (+20) (bf16 single-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 221--222
+\T1/ptm/m/n/10.95 (+20) GPU loader + full \T1/pcr/m/n/10.95 metrics.json\T1/ptm
+/m/n/10.95 (+20) ),
  []
 
 
@@ -680,18 +701,14 @@ _sft.py\T1/ptm/m/n/10.95 (+20) ,
  []
 
 
-Underfull \hbox (badness 8189) in paragraph at lines 222--223
-\T1/pcr/m/n/10.95 rescore.py \T1/ptm/m/n/10.95 (+20) (parser fix on archived
+Underfull \hbox (badness 10000) in paragraph at lines 222--223
+[]\T1/ptm/b/n/10.95 (+20) Auditing & ta-bles: \T1/pcr/m/n/10.95 rescore.py\T1/p
+tm/m/n/10.95 (+20) ,
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 222--223
-\T1/ptm/m/n/10.95 (+20) raw out-puts), \T1/pcr/m/n/10.95 recompute_judge.py
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 222--223
-\T1/ptm/m/n/10.95 (+20) (response-level swap con-sis-tency),
+\T1/pcr/m/n/10.95 recompute_judge.py\T1/ptm/m/n/10.95 (+20) ,
  []
 
 
@@ -701,64 +718,57 @@ ze_v4.py\T1/ptm/m/n/10.95 (+20) ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 222--223
-\T1/ptm/m/n/10.95 (+20) and \T1/pcr/m/n/10.95 fill_numbers.py \T1/ptm/m/n/10.95
- (+20) (gen-er-ates
+Underfull \hbox (badness 8113) in paragraph at lines 222--223
+\T1/ptm/m/n/10.95 (+20) and \T1/pcr/m/n/10.95 fill_numbers.py\T1/ptm/m/n/10.95 
+(+20) , chained via
  []
 
-
-Underfull \hbox (badness 7504) in paragraph at lines 222--223
-\T1/pcr/m/n/10.95 report/generated/*.tex\T1/ptm/m/n/10.95 (+20) ), chained
- []
-
-
-Underfull \hbox (badness 3049) in paragraph at lines 223--224
-[]\T1/ptm/b/n/10.95 (+20) Ablations: \T1/ptm/m/n/10.95 (+20) 10% la-bel flips r
-un for 3
- []
-
-(./generated/contrast_table.tex)
-Underfull \hbox (badness 10000) in paragraph at lines 262--263
- []\T1/ptm/b/sc/10.95 (+20) dpo\T1/ptm/b/n/10.95 (+20) -\T1/ptm/b/sc/10.95 (+20
-) sc \T1/ptm/b/n/10.95 (+20) 0.6B, Ex-tract (for-mat crip-ple).[]
- []
-
-[8] [9] (./report.aux)
+(./generated/contrast_table.tex) (./generated/v5_table.tex) [8] [9] [10]
+(./report.aux)
  ***********
 LaTeX2e <2026-11-01>
 L3 programming layer <2026-11-16>
  ***********
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: 8A8EB11D64ACB71F3B411695932DAE0D;3948.
+(rerunfilecheck)             Checksum: A8DB4A3848AE883D40E211331CA81B3F;4052.
  ) 
 Here is how much of TeX's memory you used:
- 15319 strings out of 468859
- 243619 string characters out of 5450045
- 714834 words of memory out of 5000000
- 43755 multiletter control sequences out of 15000+600000
- 724944 words of font info for 466 fonts, out of 8000000 for 9000
+ 15351 strings out of 468859
+ 244037 string characters out of 5450045
+ 727579 words of memory out of 5000000
+ 43764 multiletter control sequences out of 15000+600000
+ 730094 words of font info for 479 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 89i,11n,93p,2186b,592s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 89i,11n,93p,2213b,590s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <c:/Users/Administrator/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/c
 m/cmmi10.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fonts/type1/public
-/amsfonts/cm/cmmi9.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fonts/ty
-pe1/public/amsfonts/cm/cmr10.pfb><c:/Users/Administrator/texlive/2026/texmf-dis
-t/fonts/type1/public/amsfonts/cm/cmr8.pfb><c:/Users/Administrator/texlive/2026/
-texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb><c:/Users/Administrator/texl
-ive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><c:/Users/Adminis
-trator/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb><c:/Use
-rs/Administrator/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.p
+/amsfonts/cm/cmmi5.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fonts/ty
+pe1/public/amsfonts/cm/cmmi6.pfb><c:/Users/Administrator/texlive/2026/texmf-dis
+t/fonts/type1/public/amsfonts/cm/cmmi7.pfb><c:/Users/Administrator/texlive/2026
+/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb><c:/Users/Administrator/te
+xlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb><c:/Users/Admini
+strator/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><c:/Us
+ers/Administrator/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.p
 fb><c:/Users/Administrator/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/
-cm/cmsy8.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fonts/type1/public
-/amsfonts/cm/cmsy9.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fonts/ty
-pe1/urw/courier/ucrr8a.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/font
-s/type1/urw/times/utmb8a.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fo
-nts/type1/urw/times/utmr8a.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/
-fonts/type1/urw/times/utmri8a.pfb>
-Output written on report.pdf (9 pages, 257017 bytes).
+cm/cmr6.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fonts/type1/public/
+amsfonts/cm/cmr7.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fonts/type
+1/public/amsfonts/cm/cmr8.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/f
+onts/type1/public/amsfonts/cm/cmr9.pfb><c:/Users/Administrator/texlive/2026/tex
+mf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><c:/Users/Administrator/texli
+ve/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb><c:/Users/Administr
+ator/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb><c:/Users
+/Administrator/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb
+><c:/Users/Administrator/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm
+/cmsy8.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fonts/type1/public/a
+msfonts/cm/cmsy9.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fonts/type
+1/urw/courier/ucrr8a.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fonts/
+type1/urw/times/utmb8a.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/font
+s/type1/urw/times/utmr8a.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fo
+nts/type1/urw/times/utmri8a.pfb>
+Output written on report.pdf (10 pages, 332062 bytes).
 PDF statistics:
- 518 PDF objects out of 1000 (max. 8388607)
- 343 compressed objects within 4 object streams
- 78 named destinations out of 1000 (max. 500000)
- 83112 words of extra memory for PDF output out of 89155 (max. 10000000)
+ 566 PDF objects out of 1000 (max. 8388607)
+ 373 compressed objects within 4 object streams
+ 80 named destinations out of 1000 (max. 500000)
+ 89256 words of extra memory for PDF output out of 106986 (max. 10000000)
 

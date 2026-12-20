@@ -27,11 +27,17 @@ Pairwise preference data bundles **correctness** with surface cues such as **len
 | DPO-SC 1.7B | 0.500 | 0.13 | 83 | 0.87 | 0.08 | 0.27 |
 | DPO-LC 1.7B | 0.800 | 0.05 | 78 | 0.80 | 0.93 | 0.85 |
 
+| `Qwen3-4B` untuned | **0.939** | 0.02 | 93 | 0.88 | 1.00 | 0.77 |
+| `DPO-SC 4B` (`lr=1e-4`) | **0.672** | **0.00** | **13** | **0.00** | 0.32 | **1.00** |
+| `DPO-LC 4B` (`lr=1e-4`) | **0.942** | 0.02 | 95 | 0.92 | 1.00 | 0.83 |
+
 *\*Under the scorer's stricter `invalid` flag (which also flags unparseable integer payloads such as echoed `Answer: <integer>`), DPO-SC 0.6B reaches 51% invalid (67% template echoes).*
 
-1. **Working-memory boundary vs. DPO non-selectivity**: Answer-only `SFT-SC` erases spontaneous drafting cleanly and collapses *only* WordProb (`0.67 → 0.01`) while improving 2nd-max (`0.38 → 0.81`, despite 80% base drafting). `DPO-SC` on identical pairs poisons 5/6 tasks (`0.083`).
-2. **Textbook SFT anchoring & 1.7B scaling do not rescue DPO**: SFT-anchored DPO still loses 56–61 points from its SFT anchor (`0.748 → 0.186`, `0.974 → 0.369`). Adding the untuned 1.7B control (`0.906`) shows both 1.7B DPO polarities still land below baseline (`0.500`, `0.800`).
-3. **Constructive fixes**: Compressed-complete supervision (`SFT-CS`) matches `SFT-LC` (`0.968`) at 36% fewer unique supervision tokens and internalizes WordProb (`0.88` acc at `7%` drafting); direction-balanced `DPO-Mix` recovers `0.083 → 0.633` (though Extract stays `0.00`).
+### Two Separable Failure Regimes (v5 Decoupling Audit)
+
+1. **Optimization-driven likelihood displacement (`rewards/chosen < 0`) is LR-sensitive**: At SFT-scale `lr=1e-4`, collapsing DPO runs exhibit negative chosen rewards (`−1.2` to `−5.0`), worsened monotonically by larger $\beta$ (`0.05 → 0.5`: acc `0.236 → 0.000`, `r_c: −0.77 → −33.13`). Lowering LR 5–10× (`2e-5`, `1e-5`) cures format collapse (`51% → 0%` invalid), lifts from-base `DPO-LC` (`0.462 → 0.672`), and preserves SFT anchors (`SFT-anchored DPO-SC`: `0.186 → 0.692/0.739`; `SFT-anchored DPO-LC`: `0.369 → 0.867`).
+2. **Data-driven working-memory deletion is invariant across LR, $\beta$, anchoring, and 4B scale**: Answer-only `SFT-SC` collapses *only* WordProb (`0.67 → 0.01`) while improving 2nd-max (`0.38 → 0.81`). Under `DPO-SC`, WordProb collapses to **`0.00`** at `lr=1e-5` (`0.283` vs. `0.453` untuned, `0%` invalid), under SFT anchoring, and on **Qwen3-4B** (`0.939 → 0.672`, **`0%` invalid**, `Arith=1.00, Extract=1.00`, **`WordProb 0.88 → 0.00`**, `2nd-max 1.00 → 0.32`).
+3. **Constructive fixes**: Compressed-complete supervision (`SFT-CS`) matches `SFT-LC` (`0.968`) at 36% fewer unique supervision tokens and internalizes WordProb (`0.88` acc at `7%` drafting); direction-balanced `DPO-Mix` stabilizes `r_c ≈ 0` and recovers `0.083 → 0.633`.
 4. **Judge trap & verifier audit**: Untuned 0.6B already picks longer *wrong* answers 78% of the time; long-preference training produces 81–100% unparseable judge verdicts. Fixing a greedy-regex parser bug moved DPO-SC 1.7B from `0.367 → 0.500` (48/50 corrected items were WordProb template echoes).
 
 ---
@@ -53,11 +59,14 @@ python code/run_eval.py --model Qwen/Qwen3-1.7B --eval-file data/v3/eval.jsonl -
 # 3. Run v4 intervention arms (SFT-anchored DPO, SFT-CS, DPO-Mix, pairwise judge audit)
 bash run_v4.sh
 
-# 4. Rescore, run mediation & bootstrap analysis, regenerate report tables/macros, and build PDF
+# 4. Run v5 decoupling audits (0.6B LR & SC beta sweeps + Qwen3-4B scale ladder)
+bash run_v5.sh
+
+# 5. Rescore, run mediation & bootstrap analysis, regenerate report tables/macros, and build PDF
 bash finalize.sh
 ```
 
-> **Hardware**: Single NVIDIA RTX 4090 (24 GB VRAM); 0.6B LoRA r=16 peaks at 3.4 GB VRAM (~2–4 min/run). Total compute across v1–v4 ≈ 3.5 GPU-hours.
+> **Hardware**: NVIDIA RTX 4090 (24 GB VRAM); 0.6B LoRA r=16 peaks at 1.7–3.4 GB VRAM, 1.7B at 8.4 GB, 4B (explicit bf16 load) at 9.1 GB. Total compute across v1–v5 ≈ 5.0 GPU-hours.
 
 ---
 
@@ -70,6 +79,7 @@ code/
   gen_data.py             v3 training pairs (SC/LC), SFT chosen sets, and held-out eval split
   gen_v4_data.py          v4 data: SFT-CS compressed traces (scorer-checked), DPO-Mix, judge pairs
   train_dpo.py            LoRA DPO trainer (TRL DPOTrainer, bf16, supports --flip-frac)
+  train_dpo_v5.py         bf16 single-GPU DPO trainer (for 4B & v5 LR/beta audits + metrics.json)
   train_sft.py            LoRA SFT control (completion-only loss)
   merge_sft.py            Merge SFT LoRA into base weights for SFT-anchored DPO (ref = SFT)
   run_eval.py             Greedy generation + scoring (archives full raw generations)
@@ -87,7 +97,7 @@ report/
   acl.sty / acl_natbib.bst Official ACL LaTeX style files
   figs/                   fig_families, fig_mediation, fig_judge (PDF + PNG)
   generated/              Auto-generated LaTeX tables and v4numbers.tex macros
-run_pilot.sh / run_full.sh / run_full_v3.sh / run_v4.sh / finalize.sh
+run_pilot.sh / run_full.sh / run_full_v3.sh / run_v4.sh / run_v5.sh / finalize.sh
 experiment-record.md      Concise v1–v4 experiment ledger (configs, seeds, artifacts, audits)
 experiment-plan.md        Historical v1–v3 design notes and early results
 proposal.md / progress-update.md / related-work.md

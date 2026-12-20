@@ -17,8 +17,9 @@ Yann Dubois, Bal{\'a}zs Galambosi, Percy Liang, and Tatsunori~B. Hashimoto.
   {AlpacaEval}: A simple way to debias automatic evaluators}.
 \newblock \emph{Preprint}, arXiv:2404.04475.
 
-\bibitem[{Fatemi et~al.(2025)Fatemi, Rafiee, Tang, and Liu}]{fatemi2025concise}
-Mehdi Fatemi, Banafsheh Rafiee, Mingjie Tang, and Kartik Liu. 2025.
+\bibitem[{Fatemi et~al.(2025)Fatemi, Rafiee, Tang, and
+  Talamadupula}]{fatemi2025concise}
+Mehdi Fatemi, Banafsheh Rafiee, Mingjie Tang, and Kartik Talamadupula. 2025.
 \newblock \href {https://arxiv.org/abs/2504.05185} {Concise reasoning via
   reinforcement learning}.
 \newblock \emph{Preprint}, arXiv:2504.05185.
