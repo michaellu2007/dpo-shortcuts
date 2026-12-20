@@ -9,9 +9,9 @@ cd "$(dirname "$0")/code"
 D=../data/v3
 R=../runs/v3
 mkdir -p $R
-M06=Qwen/Qwen3-0.6B
-M17=/root/models/Qwen3-1.7B
-M4B=/root/models/Qwen3-4B
+M06=${M06:-Qwen/Qwen3-0.6B}
+M17=${M17:-Qwen/Qwen3-1.7B}
+M4B=${M4B:-Qwen/Qwen3-4B}
 
 t0=$(date +%s)
 stamp() { echo "[$(( $(date +%s) - t0 ))s] $1"; }

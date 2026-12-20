@@ -98,7 +98,9 @@ def main():
     assert not unknown, f"unknown tasks: {unknown}"
 
     dedupe = set()
-    train = make_instances(2 * args.n_per_condition, args.seed, dedupe, tasks)
+    # Both train_sc and train_lc use the same n_per_condition prompts
+    # (600 in v3: 6 tasks x 100), matching gen_v4_data.py replication.
+    train = make_instances(args.n_per_condition, args.seed, dedupe, tasks)
     evalset = make_instances(args.n_eval, args.seed + 1000, dedupe, tasks)
 
     for cond, short_is_chosen in [("sc", True), ("lc", False)]:

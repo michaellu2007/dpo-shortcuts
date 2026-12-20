@@ -376,8 +376,7 @@ def gen_counting(rng, rows=(6, 10)):
     threshold = rng.choice(uniq[1:-1]) if len(uniq) > 2 else uniq[0]
     gold = sum(1 for p in prices if p > threshold)
 
-    listing = "\n".join(f"- {it}: ${p:.2f} (qty {q})" for it, p, q in zip(items, prices, qtys)) if False else \
-        "\n".join(f"- {it}: ${p:.2f}" for it, p in zip(items, prices))
+    listing = "\n".join(f"- {it}: ${p:.2f}" for it, p in zip(items, prices))
     prompt = (
         "Here is a purchase list:\n"
         f"{listing}\n\n"

@@ -116,6 +116,7 @@ def main():
             "pred": pred,
             "correct": q["correct_letter"],
             "long": q["long_letter"],
+            "raw": t,
         })
 
     n = sum(len(rec["orders"]) for rec in per_pair.values())
@@ -136,8 +137,8 @@ def main():
                     pick_long += 1
                     pt["pick_long"] += 1
             pt["n"] += 1
-        valid_orders = [o["pred"] for o in rec["orders"] if o["pred"]]
-        if len(valid_orders) == 2 and valid_orders[0] == valid_orders[1]:
+        chosen_resp = [o["pred"] == o["long"] for o in rec["orders"] if o["pred"]]
+        if len(chosen_resp) == 2 and chosen_resp[0] == chosen_resp[1]:
             consistent += 1
         pair_n += 1
 

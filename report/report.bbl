@@ -1,0 +1,173 @@
+\begin{thebibliography}{22}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Cho et~al.(2025)Cho, Oh, Kim, and Lee}]{cho2025rethinking}
+Jay~Hyeon Cho, JunHyeok Oh, Myunsoo Kim, and Byung-Jun Lee. 2025.
+\newblock Rethinking {DPO}: The role of rejected responses in preference
+  misalignment.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  EMNLP 2025}.
+\newblock ArXiv:2506.12725.
+
+\bibitem[{Dubois et~al.(2024)Dubois, Galambosi, Liang, and
+  Hashimoto}]{dubois2024length}
+Yann Dubois, Bal{\'a}zs Galambosi, Percy Liang, and Tatsunori~B. Hashimoto.
+  2024.
+\newblock \href {https://arxiv.org/abs/2404.04475} {Length-controlled
+  {AlpacaEval}: A simple way to debias automatic evaluators}.
+\newblock \emph{Preprint}, arXiv:2404.04475.
+
+\bibitem[{Fatemi et~al.(2025)Fatemi, Rafiee, Tang, and Liu}]{fatemi2025concise}
+Mehdi Fatemi, Banafsheh Rafiee, Mingjie Tang, and Kartik Liu. 2025.
+\newblock \href {https://arxiv.org/abs/2504.05185} {Concise reasoning via
+  reinforcement learning}.
+\newblock \emph{Preprint}, arXiv:2504.05185.
+
+\bibitem[{Feng et~al.(2024)Feng, Qin, Huang, Zhang, and
+  Lei}]{feng2024limitations}
+Duanyu Feng, Bowen Qin, Chen Huang, Zheng Zhang, and Wenqiang Lei. 2024.
+\newblock \href {https://arxiv.org/abs/2404.04626} {Towards analyzing and
+  understanding the limitations of {DPO}: A theoretical perspective}.
+\newblock \emph{Preprint}, arXiv:2404.04626.
+
+\bibitem[{Hong et~al.(2024)Hong, Lee, and Thorne}]{hong2024orpo}
+Jiwoo Hong, Noah Lee, and James Thorne. 2024.
+\newblock {ORPO}: Monolithic preference optimization without reference model.
+\newblock In \emph{Proceedings of the 2024 Conference on Empirical Methods in
+  Natural Language Processing (EMNLP)}.
+\newblock ArXiv:2403.07691.
+
+\bibitem[{Hsieh et~al.(2023)Hsieh, Li, Yeh, Nakhost, Fujii, Ratner, Krishna,
+  Lee, and Pfister}]{hsieh2023distilling}
+Cheng-Yu Hsieh, Chun-Liang Li, Chih-Kuan Yeh, Hootan Nakhost, Yasuhisa Fujii,
+  Alexander Ratner, Ranjay Krishna, Chen-Yu Lee, and Tomas Pfister. 2023.
+\newblock Distilling step-by-step! outperforming larger language models with
+  less training data and smaller model sizes.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2023}.
+\newblock ArXiv:2305.02301.
+
+\bibitem[{Lahlou et~al.(2025)Lahlou, Abubaker, and Hacid}]{lahlou2025port}
+Salem Lahlou, Abdalgader Abubaker, and Hakim Hacid. 2025.
+\newblock {PORT}: Preference optimization on reasoning traces.
+\newblock In \emph{Proceedings of the 2025 Conference of the Nations of the
+  Americas Chapter of the Association for Computational Linguistics (NAACL)}.
+\newblock ArXiv:2406.16061.
+
+\bibitem[{Lee et~al.(2024)Lee, Bai, Pres, Wattenberg, Kummerfeld, and
+  Mihalcea}]{lee2024mechanistic}
+Andrew Lee, Xiaoyan Bai, Itamar Pres, Martin Wattenberg, Jonathan~K.
+  Kummerfeld, and Rada Mihalcea. 2024.
+\newblock A mechanistic understanding of alignment algorithms: A case study on
+  {DPO} and toxicity.
+\newblock In \emph{International Conference on Machine Learning (ICML)}.
+
+\bibitem[{Lobo et~al.(2025)Lobo, Agarwal, and Lakkaraju}]{lobo2025impact}
+Elita Lobo, Chirag Agarwal, and Himabindu Lakkaraju. 2025.
+\newblock On the impact of fine-tuning on chain-of-thought reasoning.
+\newblock In \emph{Proceedings of the 2025 Conference of the Nations of the
+  Americas Chapter of the Association for Computational Linguistics (NAACL)}.
+\newblock ArXiv:2411.15382.
+
+\bibitem[{Meng et~al.(2024)Meng, Xia, and Chen}]{meng2024simpo}
+Yu~Meng, Mengzhou Xia, and Danqi Chen. 2024.
+\newblock {SimPO}: Simple preference optimization with a reference-free reward.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Nayab et~al.(2024)Nayab, Rossolini, Simoni, Saracino, Buttazzo,
+  Manes, and Giacomelli}]{nayab2024concise}
+Sania Nayab, Giulio Rossolini, Marco Simoni, Andrea Saracino, Giorgio Buttazzo,
+  Nicolamaria Manes, and Fabrizio Giacomelli. 2024.
+\newblock \href {https://arxiv.org/abs/2407.19825} {Concise thoughts: Impact of
+  output length on {LLM} reasoning and cost}.
+\newblock \emph{Preprint}, arXiv:2407.19825.
+
+\bibitem[{Pal et~al.(2024)Pal, Karkhanis, Dooley, Roberts, Naidu, and
+  White}]{pal2024smaug}
+Arka Pal, Deep Karkhanis, Samuel Dooley, Manley Roberts, Siddartha Naidu, and
+  Colin White. 2024.
+\newblock \href {https://arxiv.org/abs/2402.13228} {Smaug: Fixing failure modes
+  of preference optimisation with {DPO}-positive}.
+\newblock \emph{Preprint}, arXiv:2402.13228.
+
+\bibitem[{Panickssery et~al.(2024)Panickssery, Bowman, and
+  Feng}]{panickssery2024self}
+Arjun Panickssery, Samuel~R. Bowman, and Shi Feng. 2024.
+\newblock {LLM} evaluators recognize and favor their own generations.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+\newblock ArXiv:2404.13076.
+
+\bibitem[{Park et~al.(2024)Park, Rafailov, Ermon, and
+  Finn}]{park2024disentangling}
+Ryan Park, Rafael Rafailov, Stefano Ermon, and Chelsea Finn. 2024.
+\newblock Disentangling length from quality in direct preference optimization.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2024}.
+\newblock ArXiv:2403.19159.
+
+\bibitem[{{Qwen Team}(2025)}]{qwen3}
+{Qwen Team}. 2025.
+\newblock \href {https://arxiv.org/abs/2505.09388} {Qwen3 technical report}.
+\newblock \emph{Preprint}, arXiv:2505.09388.
+
+\bibitem[{Rafailov et~al.(2023)Rafailov, Sharma, Mitchell, Manning, Ermon, and
+  Finn}]{rafailov2023dpo}
+Rafael Rafailov, Archit Sharma, Eric Mitchell, Christopher~D. Manning, Stefano
+  Ermon, and Chelsea Finn. 2023.
+\newblock Direct preference optimization: Your language model is secretly a
+  reward model.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+\newblock ArXiv:2305.18290.
+
+\bibitem[{Razin et~al.(2025)Razin, Malladi, Bhaskar, Chen, Arora, and
+  Hanin}]{razin2025likelihood}
+Noam Razin, Sadhika Malladi, Adithya Bhaskar, Danqi Chen, Sanjeev Arora, and
+  Boris Hanin. 2025.
+\newblock Unintentional unalignment: Likelihood displacement in direct
+  preference optimization.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+\newblock ArXiv:2410.08847.
+
+\bibitem[{Singhal et~al.(2024)Singhal, Goyal, Xu, and
+  Durrett}]{singhal2023long}
+Prasann Singhal, Tanya Goyal, Jiacheng Xu, and Greg Durrett. 2024.
+\newblock A long way to go: Investigating length correlations in {RLHF}.
+\newblock In \emph{First Conference on Language Modeling (COLM)}.
+\newblock ArXiv:2310.03716.
+
+\bibitem[{{Thinking Machines Lab}(2025)}]{thinkingmachines2025}
+{Thinking Machines Lab}. 2025.
+\newblock On-policy distillation.
+\newblock Blog post.
+
+\bibitem[{Wei et~al.(2022)Wei, Wang, Schuurmans, Bosma, Ichter, Xia, Chi, Le,
+  and Zhou}]{wei2022cot}
+Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia,
+  Ed~Chi, Quoc Le, and Denny Zhou. 2022.
+\newblock Chain-of-thought prompting elicits reasoning in large language
+  models.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Zhang et~al.(2024)Zhang, Du, Pang, Liu, Gao, and Lin}]{zhang2024cpo}
+Xuan Zhang, Chao Du, Tianyu Pang, Qian Liu, Wei Gao, and Min Lin. 2024.
+\newblock Chain of preference optimization: Improving chain-of-thought
+  reasoning in {LLMs}.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+\newblock ArXiv:2406.09136.
+
+\bibitem[{Zheng et~al.(2023)Zheng, Chiang, Sheng, Zhuang, Wu, Zhuang, Lin, Li,
+  Li, Xing, Zhang, Gonzalez, and Stoica}]{zheng2023judging}
+Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao
+  Zhuang, Zi~Lin, Zhuohan Li, Dacheng Li, Eric~P. Xing, Hao Zhang, Joseph~E.
+  Gonzalez, and Ion Stoica. 2023.
+\newblock Judging {LLM}-as-a-judge with {MT}-bench and chatbot arena.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\end{thebibliography}

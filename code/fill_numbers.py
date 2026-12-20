@@ -67,7 +67,7 @@ def main():
     # alignment scanner's lookahead for booktabs rules) ----
     hdr = " & ".join(["Family", "Acc", "No-ans.", "Tok."] + [TASK_LBL[t] for t in TASKS])
     lines = [
-        "\\begin{tabular}{lcccl cccccc}",
+        "\\begin{tabular}{lccc cccccc}",
         "\\toprule",
         f"{hdr} \\\\",
         "\\midrule",

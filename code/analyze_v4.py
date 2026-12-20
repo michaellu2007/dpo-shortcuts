@@ -57,6 +57,10 @@ def fam_stats(per_run):
     seed_accs = [sum(1 for v in per_run[r] if v is True) / n for r in names]
     mean = sum(seed_accs) / len(seed_accs)
     std = (sum((a - mean) ** 2 for a in seed_accs) / len(seed_accs)) ** 0.5
+    # Counts outputs where score_prediction returned correct=None (missing
+    # Answer: line on any task, or unparseable JSON on extract). Note: for
+    # integer tasks, an unparseable payload (e.g., echoed '<integer>') sets
+    # invalid=True with correct=False and is tracked in eval_*.json summary.
     invalid = sum(
         1 for r in names for v in per_run[r] if v is None
     ) / (n * len(names))
@@ -129,7 +133,7 @@ def main():
         if a in data and b in data:
             contrasts[label] = paired_bootstrap(data[a], data[b])
 
-    # ---- #10 metric: accuracy per training token ----
+    # ---- #10 metric: accuracy per 10k unique (1-epoch) completion tokens ----
     ts = json.load(open("../data/v4/token_stats.json"))
     tok = {
         "sft_sc": ts["sft_sc_completion_tokens"],
