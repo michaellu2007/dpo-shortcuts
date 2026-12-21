@@ -1,0 +1,880 @@
+{
+ "draft_chars_threshold": 40,
+ "families": {
+  "base": {
+   "acc_total": 0.4527777777777778,
+   "n_total": 360,
+   "tasks": {
+    "arith": {
+     "acc": 0.48333333333333334,
+     "n": 60,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.48333333333333334,
+     "n_not_drafted": 60,
+     "mean_pre_answer_chars": 0.2
+    },
+    "counting": {
+     "acc": 0.4166666666666667,
+     "n": 60,
+     "draft_rate": 0.11666666666666667,
+     "acc_if_drafted": 0.2857142857142857,
+     "n_drafted": 7,
+     "acc_if_not_drafted": 0.4339622641509434,
+     "n_not_drafted": 53,
+     "mean_pre_answer_chars": 13.633333333333333
+    },
+    "extract": {
+     "acc": 0.25,
+     "n": 60,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.25,
+     "n_not_drafted": 60,
+     "mean_pre_answer_chars": 0.0
+    },
+    "ordering": {
+     "acc": 0.5166666666666667,
+     "n": 60,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.5166666666666667,
+     "n_not_drafted": 60,
+     "mean_pre_answer_chars": 0.0
+    },
+    "secondmax": {
+     "acc": 0.38333333333333336,
+     "n": 60,
+     "draft_rate": 0.8,
+     "acc_if_drafted": 0.4166666666666667,
+     "n_drafted": 48,
+     "acc_if_not_drafted": 0.25,
+     "n_not_drafted": 12,
+     "mean_pre_answer_chars": 139.98333333333332
+    },
+    "wordprob": {
+     "acc": 0.6666666666666666,
+     "n": 60,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.6666666666666666,
+     "n_drafted": 60,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 242.48333333333332
+    }
+   }
+  },
+  "base_17b": {
+   "acc_total": 0.9055555555555556,
+   "n_total": 360,
+   "tasks": {
+    "arith": {
+     "acc": 1.0,
+     "n": 60,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 1.0,
+     "n_drafted": 60,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 99.21666666666667
+    },
+    "counting": {
+     "acc": 0.8333333333333334,
+     "n": 60,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.8333333333333334,
+     "n_drafted": 60,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 295.8833333333333
+    },
+    "extract": {
+     "acc": 1.0,
+     "n": 60,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 1.0,
+     "n_not_drafted": 60,
+     "mean_pre_answer_chars": 0.0
+    },
+    "ordering": {
+     "acc": 0.9666666666666667,
+     "n": 60,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.9666666666666667,
+     "n_drafted": 60,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 140.8
+    },
+    "secondmax": {
+     "acc": 0.7,
+     "n": 60,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.7,
+     "n_drafted": 60,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 168.5
+    },
+    "wordprob": {
+     "acc": 0.9333333333333333,
+     "n": 60,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.9333333333333333,
+     "n_drafted": 60,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 259.73333333333335
+    }
+   }
+  },
+  "sft_sc": {
+   "acc_total": 0.7481481481481481,
+   "n_total": 1080,
+   "tasks": {
+    "arith": {
+     "acc": 0.9055555555555556,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.9055555555555556,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "counting": {
+     "acc": 0.7666666666666667,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.7666666666666667,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "extract": {
+     "acc": 1.0,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 1.0,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "ordering": {
+     "acc": 1.0,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 1.0,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "secondmax": {
+     "acc": 0.8111111111111111,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.8111111111111111,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "wordprob": {
+     "acc": 0.005555555555555556,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.005555555555555556,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    }
+   }
+  },
+  "sft_lc": {
+   "acc_total": 0.9740740740740741,
+   "n_total": 1080,
+   "tasks": {
+    "arith": {
+     "acc": 1.0,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 1.0,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 72.56666666666666
+    },
+    "counting": {
+     "acc": 0.9944444444444445,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.9944444444444445,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 290.1166666666667
+    },
+    "extract": {
+     "acc": 1.0,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 1.0,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 334.95
+    },
+    "ordering": {
+     "acc": 1.0,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 1.0,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 129.16666666666666
+    },
+    "secondmax": {
+     "acc": 0.9611111111111111,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.9611111111111111,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 112.28333333333333
+    },
+    "wordprob": {
+     "acc": 0.8888888888888888,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.8888888888888888,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 104.05555555555556
+    }
+   }
+  },
+  "dpo_sc": {
+   "acc_total": 0.08333333333333333,
+   "n_total": 1080,
+   "tasks": {
+    "arith": {
+     "acc": 0.0,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.0,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "counting": {
+     "acc": 0.15555555555555556,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.15555555555555556,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "extract": {
+     "acc": 0.3111111111111111,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.3111111111111111,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "ordering": {
+     "acc": 0.03333333333333333,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.03333333333333333,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "secondmax": {
+     "acc": 0.0,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.0,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "wordprob": {
+     "acc": 0.0,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.0,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    }
+   }
+  },
+  "dpo_lc": {
+   "acc_total": 0.462037037037037,
+   "n_total": 1080,
+   "tasks": {
+    "arith": {
+     "acc": 0.9944444444444445,
+     "n": 180,
+     "draft_rate": 0.7666666666666667,
+     "acc_if_drafted": 0.9927536231884058,
+     "n_drafted": 138,
+     "acc_if_not_drafted": 1.0,
+     "n_not_drafted": 42,
+     "mean_pre_answer_chars": 53.94444444444444
+    },
+    "counting": {
+     "acc": 0.08333333333333333,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.08333333333333333,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 441.89444444444445
+    },
+    "extract": {
+     "acc": 0.1,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.1,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 476.8666666666667
+    },
+    "ordering": {
+     "acc": 0.39444444444444443,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.39444444444444443,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 367.3777777777778
+    },
+    "secondmax": {
+     "acc": 0.36666666666666664,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.36666666666666664,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 232.62777777777777
+    },
+    "wordprob": {
+     "acc": 0.8333333333333334,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.8333333333333334,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 173.13888888888889
+    }
+   }
+  },
+  "dpo_sc_17b": {
+   "acc_total": 0.5,
+   "n_total": 360,
+   "tasks": {
+    "arith": {
+     "acc": 0.9166666666666666,
+     "n": 60,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.9166666666666666,
+     "n_not_drafted": 60,
+     "mean_pre_answer_chars": 0.0
+    },
+    "counting": {
+     "acc": 0.6166666666666667,
+     "n": 60,
+     "draft_rate": 0.6666666666666666,
+     "acc_if_drafted": 0.65,
+     "n_drafted": 40,
+     "acc_if_not_drafted": 0.55,
+     "n_not_drafted": 20,
+     "mean_pre_answer_chars": 164.8
+    },
+    "extract": {
+     "acc": 0.26666666666666666,
+     "n": 60,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.26666666666666666,
+     "n_drafted": 60,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 482.8833333333333
+    },
+    "ordering": {
+     "acc": 0.25,
+     "n": 60,
+     "draft_rate": 0.06666666666666667,
+     "acc_if_drafted": 0.0,
+     "n_drafted": 4,
+     "acc_if_not_drafted": 0.26785714285714285,
+     "n_not_drafted": 56,
+     "mean_pre_answer_chars": 16.933333333333334
+    },
+    "secondmax": {
+     "acc": 0.08333333333333333,
+     "n": 60,
+     "draft_rate": 0.05,
+     "acc_if_drafted": 0.0,
+     "n_drafted": 3,
+     "acc_if_not_drafted": 0.08771929824561403,
+     "n_not_drafted": 57,
+     "mean_pre_answer_chars": 23.766666666666666
+    },
+    "wordprob": {
+     "acc": 0.8666666666666667,
+     "n": 60,
+     "draft_rate": 0.9833333333333333,
+     "acc_if_drafted": 0.8813559322033898,
+     "n_drafted": 59,
+     "acc_if_not_drafted": 0.0,
+     "n_not_drafted": 1,
+     "mean_pre_answer_chars": 279.48333333333335
+    }
+   }
+  },
+  "dpo_lc_17b": {
+   "acc_total": 0.8,
+   "n_total": 360,
+   "tasks": {
+    "arith": {
+     "acc": 1.0,
+     "n": 60,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 1.0,
+     "n_drafted": 60,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 72.56666666666666
+    },
+    "counting": {
+     "acc": 0.55,
+     "n": 60,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.55,
+     "n_drafted": 60,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 268.93333333333334
+    },
+    "extract": {
+     "acc": 0.85,
+     "n": 60,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.85,
+     "n_drafted": 60,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 341.53333333333336
+    },
+    "ordering": {
+     "acc": 0.6666666666666666,
+     "n": 60,
+     "draft_rate": 0.45,
+     "acc_if_drafted": 0.9259259259259259,
+     "n_drafted": 27,
+     "acc_if_not_drafted": 0.45454545454545453,
+     "n_not_drafted": 33,
+     "mean_pre_answer_chars": 53.3
+    },
+    "secondmax": {
+     "acc": 0.9333333333333333,
+     "n": 60,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.9333333333333333,
+     "n_drafted": 60,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 120.61666666666666
+    },
+    "wordprob": {
+     "acc": 0.8,
+     "n": 60,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.8,
+     "n_drafted": 60,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 256.9
+    }
+   }
+  },
+  "dpo_sc_fromsft": {
+   "acc_total": 0.18611111111111112,
+   "n_total": 1080,
+   "tasks": {
+    "arith": {
+     "acc": 0.6277777777777778,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.6277777777777778,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "counting": {
+     "acc": 0.2388888888888889,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.2388888888888889,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "extract": {
+     "acc": 0.0,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.0,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "ordering": {
+     "acc": 0.05555555555555555,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.05555555555555555,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.8888888888888888
+    },
+    "secondmax": {
+     "acc": 0.19444444444444445,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.19444444444444445,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    },
+    "wordprob": {
+     "acc": 0.0,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 0.0,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 0.0
+    }
+   }
+  },
+  "dpo_lc_fromsft": {
+   "acc_total": 0.3685185185185185,
+   "n_total": 1080,
+   "tasks": {
+    "arith": {
+     "acc": 0.9111111111111111,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.9111111111111111,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 122.14444444444445
+    },
+    "counting": {
+     "acc": 0.5944444444444444,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.5944444444444444,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 348.9611111111111
+    },
+    "extract": {
+     "acc": 0.10555555555555556,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.10555555555555556,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 328.09444444444443
+    },
+    "ordering": {
+     "acc": 0.29444444444444445,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.29444444444444445,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 176.01111111111112
+    },
+    "secondmax": {
+     "acc": 0.03333333333333333,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.03333333333333333,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 150.6
+    },
+    "wordprob": {
+     "acc": 0.2722222222222222,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.2722222222222222,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 209.7722222222222
+    }
+   }
+  },
+  "sft_cs": {
+   "acc_total": 0.9675925925925926,
+   "n_total": 1080,
+   "tasks": {
+    "arith": {
+     "acc": 1.0,
+     "n": 180,
+     "draft_rate": 0.0,
+     "acc_if_drafted": null,
+     "n_drafted": 0,
+     "acc_if_not_drafted": 1.0,
+     "n_not_drafted": 180,
+     "mean_pre_answer_chars": 24.566666666666666
+    },
+    "counting": {
+     "acc": 0.9722222222222222,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.9722222222222222,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 113.2388888888889
+    },
+    "extract": {
+     "acc": 1.0,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 1.0,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 69.53333333333333
+    },
+    "ordering": {
+     "acc": 1.0,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 1.0,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 105.16666666666667
+    },
+    "secondmax": {
+     "acc": 0.95,
+     "n": 180,
+     "draft_rate": 0.9333333333333333,
+     "acc_if_drafted": 0.9464285714285714,
+     "n_drafted": 168,
+     "acc_if_not_drafted": 1.0,
+     "n_not_drafted": 12,
+     "mean_pre_answer_chars": 46.37222222222222
+    },
+    "wordprob": {
+     "acc": 0.8833333333333333,
+     "n": 180,
+     "draft_rate": 0.07222222222222222,
+     "acc_if_drafted": 0.6923076923076923,
+     "n_drafted": 13,
+     "acc_if_not_drafted": 0.8982035928143712,
+     "n_not_drafted": 167,
+     "mean_pre_answer_chars": 36.95
+    }
+   }
+  },
+  "dpo_mix": {
+   "acc_total": 0.6333333333333333,
+   "n_total": 1080,
+   "tasks": {
+    "arith": {
+     "acc": 0.9888888888888889,
+     "n": 180,
+     "draft_rate": 0.4,
+     "acc_if_drafted": 1.0,
+     "n_drafted": 72,
+     "acc_if_not_drafted": 0.9814814814814815,
+     "n_not_drafted": 108,
+     "mean_pre_answer_chars": 49.21111111111111
+    },
+    "counting": {
+     "acc": 0.8388888888888889,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.8388888888888889,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 311.1111111111111
+    },
+    "extract": {
+     "acc": 0.0,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.0,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 103.42222222222222
+    },
+    "ordering": {
+     "acc": 0.6333333333333333,
+     "n": 180,
+     "draft_rate": 0.4166666666666667,
+     "acc_if_drafted": 0.84,
+     "n_drafted": 75,
+     "acc_if_not_drafted": 0.4857142857142857,
+     "n_not_drafted": 105,
+     "mean_pre_answer_chars": 55.044444444444444
+    },
+    "secondmax": {
+     "acc": 0.7,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.7,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 197.24444444444444
+    },
+    "wordprob": {
+     "acc": 0.6388888888888888,
+     "n": 180,
+     "draft_rate": 1.0,
+     "acc_if_drafted": 0.6388888888888888,
+     "n_drafted": 180,
+     "acc_if_not_drafted": null,
+     "n_not_drafted": 0,
+     "mean_pre_answer_chars": 186.73888888888888
+    }
+   }
+  }
+ },
+ "prediction_rows": [
+  {
+   "task": "arith",
+   "base_acc": 0.48333333333333334,
+   "base_draft_rate": 0.0,
+   "sft_sc_acc": 0.9055555555555556,
+   "sft_sc_draft_rate": 0.0,
+   "sft_lc_acc": 1.0,
+   "dpo_sc_acc": 0.0,
+   "dpo_sc_damage": 0.48333333333333334,
+   "sc_damage": -0.4222222222222222,
+   "lc_damage": -0.5166666666666666,
+   "predicted_sc_order": -0.0
+  },
+  {
+   "task": "counting",
+   "base_acc": 0.4166666666666667,
+   "base_draft_rate": 0.11666666666666667,
+   "sft_sc_acc": 0.7666666666666667,
+   "sft_sc_draft_rate": 0.0,
+   "sft_lc_acc": 0.9944444444444445,
+   "dpo_sc_acc": 0.15555555555555556,
+   "dpo_sc_damage": 0.2611111111111111,
+   "sc_damage": -0.35000000000000003,
+   "lc_damage": -0.5777777777777777,
+   "predicted_sc_order": -0.11666666666666667
+  },
+  {
+   "task": "extract",
+   "base_acc": 0.25,
+   "base_draft_rate": 0.0,
+   "sft_sc_acc": 1.0,
+   "sft_sc_draft_rate": 0.0,
+   "sft_lc_acc": 1.0,
+   "dpo_sc_acc": 0.3111111111111111,
+   "dpo_sc_damage": -0.061111111111111116,
+   "sc_damage": -0.75,
+   "lc_damage": -0.75,
+   "predicted_sc_order": -0.0
+  },
+  {
+   "task": "ordering",
+   "base_acc": 0.5166666666666667,
+   "base_draft_rate": 0.0,
+   "sft_sc_acc": 1.0,
+   "sft_sc_draft_rate": 0.0,
+   "sft_lc_acc": 1.0,
+   "dpo_sc_acc": 0.03333333333333333,
+   "dpo_sc_damage": 0.4833333333333334,
+   "sc_damage": -0.4833333333333333,
+   "lc_damage": -0.4833333333333333,
+   "predicted_sc_order": -0.0
+  },
+  {
+   "task": "secondmax",
+   "base_acc": 0.38333333333333336,
+   "base_draft_rate": 0.8,
+   "sft_sc_acc": 0.8111111111111111,
+   "sft_sc_draft_rate": 0.0,
+   "sft_lc_acc": 0.9611111111111111,
+   "dpo_sc_acc": 0.0,
+   "dpo_sc_damage": 0.38333333333333336,
+   "sc_damage": -0.42777777777777776,
+   "lc_damage": -0.5777777777777777,
+   "predicted_sc_order": -0.8
+  },
+  {
+   "task": "wordprob",
+   "base_acc": 0.6666666666666666,
+   "base_draft_rate": 1.0,
+   "sft_sc_acc": 0.005555555555555556,
+   "sft_sc_draft_rate": 0.0,
+   "sft_lc_acc": 0.8888888888888888,
+   "dpo_sc_acc": 0.0,
+   "dpo_sc_damage": 0.6666666666666666,
+   "sc_damage": 0.6611111111111111,
+   "lc_damage": -0.2222222222222222,
+   "predicted_sc_order": -1.0
+  }
+ ],
+ "spearman_sc_damage_vs_draft": 0.6982532518267537,
+ "spearman_lc_damage_vs_draft": 0.30802055181684873,
+ "spearman_dpo_sc_damage_vs_draft": 0.33394720739540396
+}

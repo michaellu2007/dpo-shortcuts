@@ -29,6 +29,7 @@ Pairwise preference data bundles **correctness** with surface cues such as **len
 
 | `Qwen3-4B` untuned | **0.939** | 0.02 | 93 | 0.88 | 1.00 | 0.77 |
 | `DPO-SC 4B` (`lr=1e-4`) | **0.672** | **0.00** | **13** | **0.00** | 0.32 | **1.00** |
+| `DPO-SC 4B` (`lr=2e-5`) | **0.836** | **0.00** | 33 | **0.95** | **0.43** | 0.97 |
 | `DPO-LC 4B` (`lr=1e-4`) | **0.942** | 0.02 | 95 | 0.92 | 1.00 | 0.83 |
 
 *\*Under the scorer's stricter `invalid` flag (which also flags unparseable integer payloads such as echoed `Answer: <integer>`), DPO-SC 0.6B reaches 51% invalid (67% template echoes).*
@@ -97,6 +98,7 @@ report/
   acl.sty / acl_natbib.bst Official ACL LaTeX style files
   figs/                   fig_families, fig_mediation, fig_judge (PDF + PNG)
   generated/              Auto-generated LaTeX tables and v4numbers.tex macros
+results/                  Lightweight aggregated JSONs (v4_tables, mediation, rescored_summary, token_stats, v5_summary)
 run_pilot.sh / run_full.sh / run_full_v3.sh / run_v4.sh / run_v5.sh / finalize.sh
 experiment-record.md      Concise v1–v4 experiment ledger (configs, seeds, artifacts, audits)
 experiment-plan.md        Historical v1–v3 design notes and early results

@@ -1,0 +1,410 @@
+{
+ "base": {
+  "acc_total": 0.4527777777777778,
+  "acc_by_task": {
+   "arith": 0.48333333333333334,
+   "counting": 0.4166666666666667,
+   "extract": 0.25,
+   "ordering": 0.5166666666666667,
+   "secondmax": 0.38333333333333336,
+   "wordprob": 0.6666666666666666
+  },
+  "invalid_rate": 0.011111111111111112
+ },
+ "base_17b": {
+  "acc_total": 0.9055555555555556,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 0.8333333333333334,
+   "extract": 1.0,
+   "ordering": 0.9666666666666667,
+   "secondmax": 0.7,
+   "wordprob": 0.9333333333333333
+  },
+  "invalid_rate": 0.008333333333333333
+ },
+ "dpo_lc_17b": {
+  "acc_total": 0.8,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 0.55,
+   "extract": 0.85,
+   "ordering": 0.6666666666666666,
+   "secondmax": 0.9333333333333333,
+   "wordprob": 0.8
+  },
+  "invalid_rate": 0.05555555555555555
+ },
+ "dpo_lc_flip_s0": {
+  "acc_total": 0.5305555555555556,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 0.4,
+   "extract": 0.0,
+   "ordering": 0.5,
+   "secondmax": 0.5833333333333334,
+   "wordprob": 0.7
+  },
+  "invalid_rate": 0.2611111111111111
+ },
+ "dpo_lc_flip_s1": {
+  "acc_total": 0.17222222222222222,
+  "acc_by_task": {
+   "arith": 0.36666666666666664,
+   "counting": 0.3,
+   "extract": 0.0,
+   "ordering": 0.0,
+   "secondmax": 0.016666666666666666,
+   "wordprob": 0.35
+  },
+  "invalid_rate": 0.6138888888888889
+ },
+ "dpo_lc_flip_s2": {
+  "acc_total": 0.4638888888888889,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 0.0,
+   "extract": 0.0,
+   "ordering": 0.8666666666666667,
+   "secondmax": 0.8333333333333334,
+   "wordprob": 0.08333333333333333
+  },
+  "invalid_rate": 0.49444444444444446
+ },
+ "dpo_lc_s0": {
+  "acc_total": 0.46944444444444444,
+  "acc_by_task": {
+   "arith": 0.9833333333333333,
+   "counting": 0.11666666666666667,
+   "extract": 0.05,
+   "ordering": 0.36666666666666664,
+   "secondmax": 0.4666666666666667,
+   "wordprob": 0.8333333333333334
+  },
+  "invalid_rate": 0.26666666666666666
+ },
+ "dpo_lc_s1": {
+  "acc_total": 0.38333333333333336,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 0.05,
+   "extract": 0.016666666666666666,
+   "ordering": 0.26666666666666666,
+   "secondmax": 0.18333333333333332,
+   "wordprob": 0.7833333333333333
+  },
+  "invalid_rate": 0.37222222222222223
+ },
+ "dpo_lc_s2": {
+  "acc_total": 0.5333333333333333,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 0.08333333333333333,
+   "extract": 0.23333333333333334,
+   "ordering": 0.55,
+   "secondmax": 0.45,
+   "wordprob": 0.8833333333333333
+  },
+  "invalid_rate": 0.30277777777777776
+ },
+ "dpo_sc_17b": {
+  "acc_total": 0.5,
+  "acc_by_task": {
+   "arith": 0.9166666666666666,
+   "counting": 0.6166666666666667,
+   "extract": 0.26666666666666666,
+   "ordering": 0.25,
+   "secondmax": 0.08333333333333333,
+   "wordprob": 0.8666666666666667
+  },
+  "invalid_rate": 0.24444444444444444
+ },
+ "dpo_sc_flip_s0": {
+  "acc_total": 0.36666666666666664,
+  "acc_by_task": {
+   "arith": 0.7,
+   "counting": 0.31666666666666665,
+   "extract": 0.55,
+   "ordering": 0.45,
+   "secondmax": 0.18333333333333332,
+   "wordprob": 0.0
+  },
+  "invalid_rate": 0.0
+ },
+ "dpo_sc_flip_s1": {
+  "acc_total": 0.12777777777777777,
+  "acc_by_task": {
+   "arith": 0.0,
+   "counting": 0.0,
+   "extract": 0.7333333333333333,
+   "ordering": 0.0,
+   "secondmax": 0.03333333333333333,
+   "wordprob": 0.0
+  },
+  "invalid_rate": 0.6833333333333333
+ },
+ "dpo_sc_flip_s2": {
+  "acc_total": 0.29444444444444445,
+  "acc_by_task": {
+   "arith": 0.5833333333333334,
+   "counting": 0.38333333333333336,
+   "extract": 0.0,
+   "ordering": 0.6333333333333333,
+   "secondmax": 0.16666666666666666,
+   "wordprob": 0.0
+  },
+  "invalid_rate": 0.0
+ },
+ "dpo_sc_s0": {
+  "acc_total": 0.030555555555555555,
+  "acc_by_task": {
+   "arith": 0.0,
+   "counting": 0.15,
+   "extract": 0.0,
+   "ordering": 0.03333333333333333,
+   "secondmax": 0.0,
+   "wordprob": 0.0
+  },
+  "invalid_rate": 0.5777777777777777
+ },
+ "dpo_sc_s1": {
+  "acc_total": 0.06944444444444445,
+  "acc_by_task": {
+   "arith": 0.0,
+   "counting": 0.18333333333333332,
+   "extract": 0.21666666666666667,
+   "ordering": 0.016666666666666666,
+   "secondmax": 0.0,
+   "wordprob": 0.0
+  },
+  "invalid_rate": 0.5361111111111111
+ },
+ "dpo_sc_s2": {
+  "acc_total": 0.15,
+  "acc_by_task": {
+   "arith": 0.0,
+   "counting": 0.13333333333333333,
+   "extract": 0.7166666666666667,
+   "ordering": 0.05,
+   "secondmax": 0.0,
+   "wordprob": 0.0
+  },
+  "invalid_rate": 0.425
+ },
+ "sft_lc_s0": {
+  "acc_total": 0.975,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 1.0,
+   "extract": 1.0,
+   "ordering": 1.0,
+   "secondmax": 0.9666666666666667,
+   "wordprob": 0.8833333333333333
+  },
+  "invalid_rate": 0.0
+ },
+ "sft_lc_s1": {
+  "acc_total": 0.9722222222222222,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 0.9833333333333333,
+   "extract": 1.0,
+   "ordering": 1.0,
+   "secondmax": 0.95,
+   "wordprob": 0.9
+  },
+  "invalid_rate": 0.0
+ },
+ "sft_lc_s2": {
+  "acc_total": 0.975,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 1.0,
+   "extract": 1.0,
+   "ordering": 1.0,
+   "secondmax": 0.9666666666666667,
+   "wordprob": 0.8833333333333333
+  },
+  "invalid_rate": 0.0
+ },
+ "sft_sc_s0": {
+  "acc_total": 0.7555555555555555,
+  "acc_by_task": {
+   "arith": 0.9166666666666666,
+   "counting": 0.75,
+   "extract": 1.0,
+   "ordering": 1.0,
+   "secondmax": 0.8666666666666667,
+   "wordprob": 0.0
+  },
+  "invalid_rate": 0.0
+ },
+ "sft_sc_s1": {
+  "acc_total": 0.7444444444444445,
+  "acc_by_task": {
+   "arith": 0.8833333333333333,
+   "counting": 0.7666666666666667,
+   "extract": 1.0,
+   "ordering": 1.0,
+   "secondmax": 0.8,
+   "wordprob": 0.016666666666666666
+  },
+  "invalid_rate": 0.0
+ },
+ "sft_sc_s2": {
+  "acc_total": 0.7444444444444445,
+  "acc_by_task": {
+   "arith": 0.9166666666666666,
+   "counting": 0.7833333333333333,
+   "extract": 1.0,
+   "ordering": 1.0,
+   "secondmax": 0.7666666666666667,
+   "wordprob": 0.0
+  },
+  "invalid_rate": 0.0
+ },
+ "dpo_lc_fromsft_s0": {
+  "acc_total": 0.30833333333333335,
+  "acc_by_task": {
+   "arith": 0.9333333333333333,
+   "counting": 0.6,
+   "extract": 0.11666666666666667,
+   "ordering": 0.0,
+   "secondmax": 0.0,
+   "wordprob": 0.2
+  },
+  "invalid_rate": 0.3111111111111111
+ },
+ "dpo_lc_fromsft_s1": {
+  "acc_total": 0.3277777777777778,
+  "acc_by_task": {
+   "arith": 0.8333333333333334,
+   "counting": 0.6333333333333333,
+   "extract": 0.0,
+   "ordering": 0.0,
+   "secondmax": 0.016666666666666666,
+   "wordprob": 0.48333333333333334
+  },
+  "invalid_rate": 0.36666666666666664
+ },
+ "dpo_lc_fromsft_s2": {
+  "acc_total": 0.46944444444444444,
+  "acc_by_task": {
+   "arith": 0.9666666666666667,
+   "counting": 0.55,
+   "extract": 0.2,
+   "ordering": 0.8833333333333333,
+   "secondmax": 0.08333333333333333,
+   "wordprob": 0.13333333333333333
+  },
+  "invalid_rate": 0.125
+ },
+ "dpo_mix_s0": {
+  "acc_total": 0.6194444444444445,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 0.8,
+   "extract": 0.0,
+   "ordering": 0.7666666666666667,
+   "secondmax": 0.5833333333333334,
+   "wordprob": 0.5666666666666667
+  },
+  "invalid_rate": 0.19166666666666668
+ },
+ "dpo_mix_s1": {
+  "acc_total": 0.6333333333333333,
+  "acc_by_task": {
+   "arith": 0.9666666666666667,
+   "counting": 0.8666666666666667,
+   "extract": 0.0,
+   "ordering": 0.48333333333333334,
+   "secondmax": 0.65,
+   "wordprob": 0.8333333333333334
+  },
+  "invalid_rate": 0.25
+ },
+ "dpo_mix_s2": {
+  "acc_total": 0.6472222222222223,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 0.85,
+   "extract": 0.0,
+   "ordering": 0.65,
+   "secondmax": 0.8666666666666667,
+   "wordprob": 0.5166666666666667
+  },
+  "invalid_rate": 0.20833333333333334
+ },
+ "dpo_sc_fromsft_s0": {
+  "acc_total": 0.2222222222222222,
+  "acc_by_task": {
+   "arith": 0.65,
+   "counting": 0.4166666666666667,
+   "extract": 0.0,
+   "ordering": 0.1,
+   "secondmax": 0.16666666666666666,
+   "wordprob": 0.0
+  },
+  "invalid_rate": 0.0
+ },
+ "dpo_sc_fromsft_s1": {
+  "acc_total": 0.16666666666666666,
+  "acc_by_task": {
+   "arith": 0.65,
+   "counting": 0.15,
+   "extract": 0.0,
+   "ordering": 0.03333333333333333,
+   "secondmax": 0.16666666666666666,
+   "wordprob": 0.0
+  },
+  "invalid_rate": 0.06111111111111111
+ },
+ "dpo_sc_fromsft_s2": {
+  "acc_total": 0.16944444444444445,
+  "acc_by_task": {
+   "arith": 0.5833333333333334,
+   "counting": 0.15,
+   "extract": 0.0,
+   "ordering": 0.03333333333333333,
+   "secondmax": 0.25,
+   "wordprob": 0.0
+  },
+  "invalid_rate": 0.22777777777777777
+ },
+ "sft_cs_s0": {
+  "acc_total": 0.9638888888888889,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 0.9666666666666667,
+   "extract": 1.0,
+   "ordering": 1.0,
+   "secondmax": 0.9166666666666666,
+   "wordprob": 0.9
+  },
+  "invalid_rate": 0.0
+ },
+ "sft_cs_s1": {
+  "acc_total": 0.9611111111111111,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 0.95,
+   "extract": 1.0,
+   "ordering": 1.0,
+   "secondmax": 0.9666666666666667,
+   "wordprob": 0.85
+  },
+  "invalid_rate": 0.0
+ },
+ "sft_cs_s2": {
+  "acc_total": 0.9777777777777777,
+  "acc_by_task": {
+   "arith": 1.0,
+   "counting": 1.0,
+   "extract": 1.0,
+   "ordering": 1.0,
+   "secondmax": 0.9666666666666667,
+   "wordprob": 0.9
+  },
+  "invalid_rate": 0.0
+ }
+}
