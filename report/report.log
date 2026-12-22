@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.2)  21 DEC 2026 23:43
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.2)  22 DEC 2026 13:59
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -628,7 +628,13 @@ File: figs/fig_judge.pdf Graphic file (type pdf)
 <use figs/fig_judge.pdf>
 Package pdftex.def Info: figs/fig_judge.pdf  used on input line 173.
 (pdftex.def)             Requested size: 181.84189pt x 75.76884pt.
- [5 <./figs/fig_mediation.pdf> <./figs/fig_judge.pdf>] [6] (./report.bbl
+ [5 <./figs/fig_mediation.pdf> <./figs/fig_judge.pdf>]
+Underfull \hbox (badness 1127) in paragraph at lines 203--204
+\T1/ptm/m/n/10.95 (+20) and ACL La-TeX for-mat-ting. \T1/ptm/m/it/10.95 (+20) K
+ey de-ci-sions:
+ []
+
+[6] (./report.bbl
 Underfull \hbox (badness 1194) in paragraph at lines 74--78
 \T1/ptm/m/n/10 (+20) SimPO: Sim-ple pref-er-ence op-ti-miza-tion with a
  []
@@ -730,11 +736,11 @@ Package rerunfilecheck Info: File `report.out' has not changed.
 (rerunfilecheck)             Checksum: A8DB4A3848AE883D40E211331CA81B3F;4052.
  ) 
 Here is how much of TeX's memory you used:
- 15335 strings out of 468859
- 243894 string characters out of 5450045
+ 15341 strings out of 468859
+ 243951 string characters out of 5450045
  729642 words of memory out of 5000000
  43764 multiletter control sequences out of 15000+600000
- 729344 words of font info for 468 fonts, out of 8000000 for 9000
+ 729794 words of font info for 472 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
  89i,11n,93p,2363b,590s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <c:/Users/Administrator/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/c
@@ -762,10 +768,10 @@ msfonts/cm/cmsy9.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fonts/type
 type1/urw/times/utmb8a.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/font
 s/type1/urw/times/utmr8a.pfb><c:/Users/Administrator/texlive/2026/texmf-dist/fo
 nts/type1/urw/times/utmri8a.pfb>
-Output written on report.pdf (10 pages, 333255 bytes).
+Output written on report.pdf (10 pages, 334225 bytes).
 PDF statistics:
- 566 PDF objects out of 1000 (max. 8388607)
- 373 compressed objects within 4 object streams
+ 567 PDF objects out of 1000 (max. 8388607)
+ 374 compressed objects within 4 object streams
  80 named destinations out of 1000 (max. 500000)
  89256 words of extra memory for PDF output out of 106986 (max. 10000000)
 
