@@ -62,7 +62,7 @@ Feature Suppression, Working-Memory Boundaries, and Two Failure Regimes in DPO}
 \maketitle
 
 \begin{abstract}
-When pairwise preference data separates a chosen from a rejected answer, the two responses differ not only in correctness but also in surface properties---most famously length. Prior work asks how to stop Direct Preference Optimization (DPO) from \emph{learning} verbosity; we ask what it \emph{deletes} when the punished feature is load-bearing. Across six verifiable synthetic tasks with mirror pairs (\scT{}: short-correct vs.\ long-wrong; \lcT{}: long-correct vs.\ short-wrong; chosen always correct), a hint-stripped clean-template control, and real \textbf{GSM8K} ($n{=}200$), we decouple two failure regimes on Qwen3-0.6B, 1.7B, and 4B. \textbf{Optimization-driven likelihood displacement} ($r_{\text{chosen}}{<}0$) causes format collapse and anchor destruction at lr $10^{-4}$, worsens monotonically with $\beta$ ($0.05{\to}0.5$: $0.236{\to}0.000$), and is cured ($0\%$ invalid) by lower LR ($2{\times}10^{-5}$, $10^{-5}$), length normalization (\lnT{}), or NLL regularization (\nllT{}, rescuing $10^{-4}$: $0.083{\to}0.736$). Yet \textbf{data-driven working-memory deletion} persists across all three: at $2{\times}10^{-5}$ on 0.6B, \lnT{}-\scT{} ($0.592{\pm}0.008$) and \nllT{}-\scT{} ($0.659{\pm}0.006$) still drive WordProb to $0.00$; on 4B, \lnT{}-\scT{} ($0.700$), \nllT{}-\scT{} ($0.767$), and \sftT{}-\scT{} ($0.797$) leave WordProb at $0.00$--$0.02$. On GSM8K, 0.6B opens a $47$-point mirror gap ($0.515$ vs.\ $0.045$), and synthetic-trained 4B \dpoT{}-\scT{} ($10^{-4}$) transfers zero-shot to cut GSM8K $0.890{\to}0.205$ ($0\%$ invalid, $6.4$ tokens), while low-LR 1.7B ($0.944$) and in-domain 4B ($0.900$) expose a \textbf{CoT-prior resistance boundary}. \sftT{}-\csT{} ($0.968$, $-36\%$ tokens) and \dpoT{}-Mix ($0.666$, WordProb $0.82$) mitigate deletion. Finally, a dual-protocol judge audit overturns our earlier $16$-token truncation artifact (\sftT{}-\lcT{} $0.708$, \sftT{}-\csT{} $0.735$, untuned 4B $0.769{\to}0.953$).
+When pairwise preference data separates a chosen from a rejected answer, the two responses differ not only in correctness but also in surface properties---most famously length. Prior work asks how to stop Direct Preference Optimization (DPO) from \emph{learning} verbosity; we ask what it \emph{deletes} when the punished feature is load-bearing. Across six verifiable synthetic tasks with mirror pairs (\scT{}: short-correct vs.\ long-wrong; \lcT{}: long-correct vs.\ short-wrong; chosen always correct), a hint-stripped clean-template control, and real \textbf{GSM8K} ($n{=}200$), we decouple two failure regimes across \textbf{two model families}: Qwen3 (0.6B/1.7B/4B) and \textbf{Llama-3.2-3B-Instruct}. \textbf{Optimization-driven likelihood displacement} ($r_{\text{chosen}}{<}0$) causes format collapse and anchor destruction at lr $10^{-4}$, worsens monotonically with $\beta$ ($0.05{\to}0.5$: $0.236{\to}0.000$), and is cured ($0\%$ invalid) by lower LR ($2{\times}10^{-5}$, $10^{-5}$), length normalization (\lnT{}), or NLL regularization (\nllT{}, rescuing $10^{-4}$: $0.083{\to}0.736$). Yet \textbf{data-driven working-memory deletion} persists across all three on \emph{every} model: \lnT{}-\scT{}, \nllT{}-\scT{}, and \sftT{}-\scT{} drive WordProb to $0.00$--$0.02$ on Qwen3-0.6B, Qwen3-4B, and Llama-3.2-3B. On GSM8K, Qwen3-0.6B opens a $47$-pt mirror gap ($0.515$ vs.\ $0.045$), Qwen3-4B \dpoT{}-\scT{} ($10^{-4}$) cuts zero-shot GSM8K $0.890{\to}0.205$ ($0\%$ inv.), and \textbf{Llama-3.2-3B} collapses even at $2{\times}10^{-5}$ ($0.750{\to}0.085$ xfer; $0.070$ vs.\ $0.705$ in-dom, $63.5$-pt gap)---showing Qwen3-1.7B/4B's low-LR resistance is family-specific. \sftT{}-\csT{} ($0.968$, $-36\%$ tok) and \dpoT{}-Mix ($0.666$, WordProb $0.82$) mitigate deletion. A dual-protocol judge audit overturns our earlier $16$-tok truncation artifact (\sftT{}-\lcT{} $0.708$, \sftT{}-\csT{} $0.735$, 4B $0.769{\to}0.953$).
 \end{abstract}
 
 \section{Introduction}
@@ -70,14 +70,14 @@ When pairwise preference data separates a chosen from a rejected answer, the two
 
 Direct Preference Optimization \citep[DPO;][]{rafailov2023dpo} tunes language models from pairwise comparisons rather than single demonstrations. Because realistic preference pairs differ along multiple dimensions, surface cues such as length routinely correlate with the preference label. Prior studies show RLHF win-rates track output length \citep{singhal2023long} and unregularized DPO roughly doubles response length \citep{park2024disentangling}, motivating length-regularized and reference-free objectives \citep{park2024disentangling,meng2024simpo}.
 
-This paper flips the lens. Regularization asks how to stop DPO from \emph{learning} verbosity; we ask what happens to capabilities that rely on the feature being \emph{punished}---what the contrastive gradient \emph{deletes}. Under short-preference training (chosen = terse correct; rejected = verbose wrong), ``contains narrated reasoning steps'' separates the pair. If narration is load-bearing external working memory, accuracy should collapse precisely where task depth exceeds single forward-pass capacity. Across six iterative rounds (v1--v6) spanning Qwen3-0.6B, 1.7B, and 4B \citep{qwen3}, we make four contributions:
+This paper flips the lens. Regularization asks how to stop DPO from \emph{learning} verbosity; we ask what happens to capabilities that rely on the feature being \emph{punished}---what the contrastive gradient \emph{deletes}. Under short-preference training (chosen = terse correct; rejected = verbose wrong), ``contains narrated reasoning steps'' separates the pair. If narration is load-bearing external working memory, accuracy should collapse precisely where task depth exceeds single forward-pass capacity. Across six iterative rounds spanning Qwen3-0.6B/1.7B/4B \citep{qwen3} and Llama-3.2-3B-Instruct \citep{grattafiori2024llama3}, we make four contributions:
 
 \begin{enumerate}
 \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
-\item \textbf{Decoupling collapse from deletion.} Low LR ($2{\times}10^{-5}$, $10^{-5}$), \lnT{}, and \nllT{} \citep{pang2024rpo} all cure high-LR ($10^{-4}$) format collapse ($0\%$ invalid), yet \emph{none} protects WordProb ($0.00$--$0.03$ on 0.6B and 4B; Section~\ref{sec:decoupling}).
-\item \textbf{Boundaries, prior resistance, and clean control.} Answer-only \sftT{}-\scT{} preserves 2nd-max ($0.81$ at 0.6B, $0.90$ at 4B) while collapsing WordProb ($0.01$--$0.02$). At $2{\times}10^{-5}$, stronger models resist deletion (1.7B: $0.944$; 4B 2-seed: WordProb $0.94$ vs.\ 2nd-max $0.43$), broken by higher LR, \lnT{}, or \nllT{}. Hint-free clean templates replicate the drop ($0.214$ \scT{}, WordProb $0.00$; Section~\ref{sec:boundary}).
-\item \textbf{Real GSM8K validation.} On GSM8K \citep{cobbe2021gsm8k}, 0.6B opens a $47$-pt mirror gap ($0.515$ vs.\ $0.045$); synthetic-trained 4B \dpoT{}-\scT{} ($10^{-4}$) transfers zero-shot to erase GSM8K drafts ($0.890{\to}0.205$, $0\%$ invalid; Section~\ref{sec:gsm8k}).
-\item \textbf{Data fixes and self-corrected audits.} \sftT{}-\csT{} scores $0.968$ ($-36\%$ tokens); low-LR \dpoT{}-Mix hits $0.666$ ($0\%$ invalid, WordProb $0.82$). Audits fixed a $13$-pt regex bug (Section~\ref{sec:verifier}) and overturned the $16$-token LC-judge artifact (Section~\ref{sec:judge}).
+\item \textbf{Decoupling collapse from deletion.} Low LR ($2{\times}10^{-5}$, $10^{-5}$), \lnT{}, and \nllT{} \citep{pang2024rpo} cure high-LR ($10^{-4}$) format collapse ($0\%$ inv.), yet \emph{none} protects WordProb ($0.00$--$0.03$ across Qwen3-0.6B, Qwen3-4B, and Llama-3.2-3B; Section~\ref{sec:decoupling}).
+\item \textbf{Cross-family boundaries and prior resistance.} Answer-only \sftT{}-\scT{} preserves 2nd-max ($0.81$--$0.90$) while collapsing WordProb ($0.00$--$0.02$) in \emph{both} families. Qwen3-1.7B/4B resist deletion at $2{\times}10^{-5}$, whereas Llama-3.2-3B shows \emph{no} resistance (WordProb $0.00$ across all SC arms). Hint-free templates replicate the drop ($0.214$; Section~\ref{sec:boundary}).
+\item \textbf{Real GSM8K validation.} Qwen3-0.6B opens a $47$-pt gap ($0.515$ vs.\ $0.045$); Qwen3-4B \dpoT{}-\scT{} ($10^{-4}$) cuts zero-shot GSM8K $0.890{\to}0.205$; Llama-3.2-3B collapses even at $2{\times}10^{-5}$ ($0.750{\to}0.085$ xfer; $0.070$ vs.\ $0.705$ in-dom; Section~\ref{sec:gsm8k}).
+\item \textbf{Data fixes and self-corrected audits.} \sftT{}-\csT{} scores $0.968$ ($-36\%$ tok); \dpoT{}-Mix hits $0.666$ (WordProb $0.82$). Audits fixed a $13$-pt regex bug (Section~\ref{sec:verifier}) and overturned the $16$-tok LC-judge artifact (Section~\ref{sec:judge}).
 \end{enumerate}
 
 The study builds on course candidate \#8 (correctness vs.\ verbosity) and integrates candidate \#10 (concise-reasoning distillation) and candidate \#14 (small-model judges).
@@ -129,10 +129,10 @@ To eliminate our v4 judge's $16$-token truncation and \texttt{\textbackslash b([
 \begin{table*}[t]
 \centering
 \scriptsize
-\renewcommand{\arraystretch}{0.91}
-\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{0.83}
+\setlength{\tabcolsep}{3.0pt}
 \resizebox{0.96\textwidth}{!}{\input{generated/main_v6_table.tex}}
-\caption{Main post-audit results ($360$ items; 3-seed mean$\pm$sd unless 1s/2s). \textbf{Inv.}: strict invalid. \textbf{Dr.}: $>40$ chars before final \texttt{Answer:}. \textbf{Tok.}: mean gen.\ tokens. Bold marks WordProb collapse ($0.00$--$0.02$). High-LR grid: Table~\ref{tab:highlr}.}
+\caption{Main post-audit results ($360$ items; 3-seed mean$\pm$sd unless 1s/2s) across Qwen3 and Llama-3.2-3B-Instruct. \textbf{Inv.}: strict invalid. \textbf{Dr.}: $>40$ chars before final \texttt{Answer:}. \textbf{Tok.}: mean gen.\ tokens. Bold marks WordProb collapse ($0.00$--$0.03$). High-LR grid: Table~\ref{tab:highlr}.}
 \label{tab:main}
 \end{table*}
 
@@ -154,8 +154,8 @@ Despite curing format collapse, \emph{none} of these optimization remedies saves
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.85\linewidth]{figs/fig_decoupling.pdf}
-\caption{\textbf{Decoupling evidence.} (a) 0.6B \scT{}: raising $\beta$ at $10^{-4}$ drives $r_c$ negative and acc to $0.00$; low LR and \nllT{} ($10^{-4}$) restore $0\%$ invalid. (b) Yet \lnT{}, \nllT{}, and \sftT{}-\scT{} leave WordProb at $0.00$--$0.02$ on 0.6B and 4B (unlike \dpoT{}-Mix, \sftT{}-\csT{}). (c) GSM8K ($n{=}200$) with draft rates $d$: 47-pt gap at 0.6B; zero-shot 4B drop ($0.890{\to}0.205$).}
+\includegraphics[width=0.86\linewidth]{figs/fig_decoupling.pdf}
+\caption{\textbf{Cross-family decoupling.} (a) 0.6B \scT{}: higher $\beta$ at $10^{-4}$ drives $r_c$ negative and acc to $0.00$. (b) Across Qwen3-0.6B, Qwen3-4B, and Llama-3.2-3B, \lnT{}, \nllT{}, and \sftT{}-\scT{} leave WordProb at $0.00$--$0.02$ (unlike \dpoT{}-Mix, \sftT{}-\csT{}). (c) GSM8K ($n{=}200$) with draft rates $d$: 47-pt gap (Qwen-0.6B), 63.5-pt gap (Llama-3B).}
 \label{fig:decoupling}
 \end{figure*}
 
@@ -169,6 +169,7 @@ Comparing $1.7\text{B}$ and $4\text{B}$ at lr $2{\times}10^{-5}$ reveals a nuanc
 \setlength{\itemsep}{1pt}
 \item \textbf{1.7B} (untuned $0.906$): at $10^{-4}$, \dpoT{}-\scT{} collapses to $0.500$ ($13\%$ no-ans., Extract $0.27$). At $2{\times}10^{-5}$, it retains $84\%$ drafting ($93.5$ tokens, $r_c{=}+0.88$) and \emph{beats} baseline ($0.944$, WordProb $0.88$, 2nd-max $0.90$), whereas \dpoT{}-\lcT{} drops to $0.858$ (Count $0.43$).
 \item \textbf{4B} (untuned $0.939$, $100\%$ draft): at $10^{-4}$, \dpoT{}-\scT{} wipes all drafts ($0\%$, $13.2$ tok, $0\%$ inv., $r_c{=}+0.74$), destroying WordProb ($0.00$) and 2nd-max ($0.32$; total $0.672$). At $2{\times}10^{-5}$ (\textbf{replicated across 2 seeds}: $0.836$ and $0.839$, mean $0.838{\pm}0.001$, $-0.101$ vs.\ base, $p{<}0.001$), WordProb \emph{alone} resists draft erasure ($100\%$ draft $\to 0.95/0.93$ acc), while the other five tasks lose drafts ($0\%$), dropping 2nd-max ($1.00{\to}0.43$) and Count ($0.98{\to}0.68$). Stronger optimization pressure ($10^{-4}$, \lnT{}, \nllT{}) immediately breaks this resistance (WordProb $0.00$--$0.02$).
+\item \textbf{Llama-3.2-3B-Instruct} (untuned $0.825$, $0\%$ inv., WP $0.82$, 2nd-max $0.75$): replicates both regimes with \textbf{no low-LR resistance}. At $10^{-4}$, \dpoT{}-\scT{} hits $0.372$ ($r_c{=}-3.28$, echo, WP $0.03$); at $2{\times}10^{-5}$, \dpoT{}-\scT{} ($0.572$), \lnT{} ($0.647$), \nllT{} ($0.708$), and \sftT{}-\scT{} ($0.783$, 2nd-max $0.88$) \emph{all} drive WP to \textbf{0.00} ($0\%$ inv., $0\%$ draft).
 \end{itemize}
 
 \paragraph{Clean-template sensitivity check.}
@@ -180,17 +181,17 @@ Stripping all parenthetical error hints and fixing bottom-end Order and Extract 
 \begin{table}[t]
 \centering
 \scriptsize
-\renewcommand{\arraystretch}{0.92}
-\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.83}
+\setlength{\tabcolsep}{2.8pt}
 \resizebox{\columnwidth}{!}{\input{generated/gsm8k_table.tex}}
-\caption{GSM8K ($n{=}200$, max $384$ tok). \textbf{If Dr.}/\textbf{No Dr.}: strict EM split by drafting ($>40$ chars). 384-tok truncation: $0$--$6\%$ (4B base $4.0\%$, \scT{} $2{\times}10^{-5}$ $2.5\%$, $10^{-4}$ $0\%$).}
+\caption{GSM8K ($n{=}200$, max $384$ tok). \textbf{If Dr.}/\textbf{No Dr.}: strict EM by drafting. $^\ast$Llama Xfer \lcT{} omits \texttt{Answer:} on $43\%$ (lenient $0.695$).}
 \label{tab:gsm8k}
 \end{table}
 
-Table~\ref{tab:gsm8k} and Figure~\ref{fig:decoupling}c confirm working-memory deletion on real math word problems:
-\textbf{(1)~0.6B in-domain:} untuned 0.6B scores $0.487$ when drafting ($n{=}119$) vs.\ $0.012$ without ($n{=}81$; total $0.295$). \sftT{}-\scT{} ($0.100$) and \dpoT{}-\scT{} ($0.045$, $r_c{=}-0.76$) erase every draft, while \dpoT{}-\lcT{} surges to \textbf{0.515} ($r_c{=}+4.04$, $100\%$ draft)---a \textbf{47-point mirror gap}.
-\textbf{(2)~4B zero-shot transfer:} trained solely on the six synthetic tasks, 4B \dpoT{}-\scT{} ($10^{-4}$) transfers zero-shot to collapse GSM8K from $0.890{\to}$\textbf{0.205} ($-68.5$ points), emitting clean \texttt{Answer: <int>.} ($0\%$ invalid, $104/200$ unique integers, $6.4$ tokens, $0\%$ draft)---verbatim inspection confirms it guesses on multi-step problems while still solving simple $1$--$2$-step items mentally (Appendix~\ref{app:cases}). At $2{\times}10^{-5}$, $90\%$ of GSM8K items keep drafts ($0.883$ acc if drafted vs.\ $0.550$ without; total $0.850$). \dpoT{}-\lcT{} 4B preserves parity ($0.885$, lenient $0.900$).
-\textbf{(3)~4B in-domain GSM8K ($2{\times}10^{-5}$):} reinforcing the CoT-prior phase boundary, 4B resists draft erasure completely on in-domain GSM8K (\dpoT{}-\scT{}: $0.900$, $100\%$ draft, $r_c{=}-0.82$; \dpoT{}-\lcT{}: $0.870$, $100\%$ draft).
+Table~\ref{tab:gsm8k} and Figure~\ref{fig:decoupling}c confirm deletion on real math:
+\textbf{(1)~Qwen-0.6B in-dom:} base gets $0.487$ drafted ($n{=}119$) vs.\ $0.012$ without ($n{=}81$; total $0.295$). \sftT{}-\scT{} ($0.100$) and \dpoT{}-\scT{} ($0.045$, $r_c{=}-0.76$) erase drafts; \dpoT{}-\lcT{} hits \textbf{0.515} (\textbf{47-pt gap}).
+\textbf{(2)~Qwen-4B:} synthetic \dpoT{}-\scT{} ($10^{-4}$) cuts GSM8K $0.890{\to}$\textbf{0.205} ($-68.5$ pts, $0\%$ inv., $104/200$ unique ints, $6.4$ tok; Appendix~\ref{app:cases}). At $2{\times}10^{-5}$, $90\%$ draft ($0.850$: $0.883$ vs.\ $0.550$); in-dom holds $0.900$/$0.870$.
+\textbf{(3)~Llama-3B:} untuned gets \textbf{0.750}; at $2{\times}10^{-5}$, \scT{} crashes \emph{both} xfer (\textbf{0.085}, $-66.5$ pts, $0\%$ inv., $6.0$ tok) and in-dom (\textbf{0.070} vs.\ \textbf{0.705} \lcT{}, \textbf{63.5-pt gap}); at $10^{-4}$, $0.125$ ($r_c{=}-3.28$, post-hoc echo).
 
 \subsection{Constructive Data-Side Fixes: \sftT{}-\csT{} and \dpoT{}-Mix}
 \label{sec:fixes}
@@ -223,15 +224,15 @@ Appendix Table~\ref{tab:evolution} logs every reversal: \textbf{v1--v2} suggeste
 \section{Limitations}
 \label{sec:limitations}
 
-All runs use Qwen3; testing Llama/Gemma remains open. Core 0.6B arms run $3$ seeds and 4B \dpoT{}-\scT{} ($2{\times}10^{-5}$) runs $2$ seeds, while clean-template, 1.7B, \lnT{}/\nllT{}-\lcT{}, high-LR \nllT{}, single-seed 4B arms, GSM8K, and judges use $1$ seed; $p$-values condition on seeds. GSM8K ($500$/$200$) truncates $2.5$--$4.0\%$ at $384$ tokens on drafting 4B models. Our drafting--damage link is behavioral rather than circuit-level \citep{lee2024mechanistic}. Original v3--v5 template imperfections are preserved for consistency and ruled out by our clean-template check (Section~\ref{sec:boundary}).
+We test two open families (Qwen3, Llama-3.2); proprietary or $>$8B models remain open. Core 0.6B arms run $3$ seeds and 4B \dpoT{}-\scT{} ($2{\times}10^{-5}$) runs $2$ seeds; Llama, clean-tmpl, 1.7B, \lnT{}/\nllT{}-\lcT{}, high-LR \nllT{}, single-seed 4B, GSM8K, and judges use $1$ seed. GSM8K truncates $0$--$9\%$ at $384$ tok (4B base $4\%$, Llama $10^{-4}$ $9\%$). Our drafting--damage link is behavioral rather than circuit-level \citep{lee2024mechanistic}. v3--v5 template imperfections are preserved for consistency and ruled out by the clean-template check (Section~\ref{sec:boundary}).
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-Preference tuning fails via two separable regimes: optimization-driven likelihood displacement (cured by low LR, \lnT{}, or \nllT{}) and data-driven deletion of load-bearing working memory (invariant across all three regularizers, cutting zero-shot 4B GSM8K by $68.5$ points, and modulated by CoT-prior strength at low LR). \sftT{}-\csT{} and \dpoT{}-Mix mitigate deletion, while trustworthy evaluation demands template-safe verifiers and untruncated dual-protocol judges.
+Across Qwen3 and Llama-3.2, preference tuning fails via optimization-driven displacement (cured by low LR, \lnT{}, \nllT{}) and data-driven working-memory deletion (invariant across all three regularizers, cutting zero-shot GSM8K $66.5$--$68.5$ pts; low-LR resistance is Qwen3-specific). \sftT{}-\csT{} and \dpoT{}-Mix mitigate deletion; reliable evaluation needs template-safe verifiers and untruncated dual-protocol judges.
 
 \section*{AI-Assistance Disclosure}
-AI assistance supported implementation scaffolding, code/experiment auditing, matplotlib/LaTeX editing, and ACL formatting. \emph{Key decisions:} (1)~\emph{Proposed:} \texttt{rfind} parser fix, response-level swap consistency, and \texttt{gen\_data.py} default-count fix; \emph{verified} on raw outputs; \emph{adopted}. (2)~\emph{Proposed:} v5 LR/$\beta$/4B and v6 GSM8K, \lnT{}, \nllT{}, 3-ep SFT, clean-template, and Judge v6 controls; \emph{verified} on RTX 4090s; \emph{revised} claims on SFT anchoring, CoT-prior resistance, and LC judging. All choices and claims were reviewed and approved by the author.
+AI assistance supported implementation scaffolding, code/experiment auditing, matplotlib/LaTeX editing, and ACL formatting. \emph{Key decisions:} (1)~\emph{Proposed:} \texttt{rfind} parser, swap consistency, and \texttt{gen\_data.py} fixes; \emph{verified} on raw outputs; \emph{adopted}. (2)~\emph{Proposed:} v5 LR/$\beta$/4B, v6 GSM8K/\lnT{}/\nllT{}/3-ep SFT/clean-tmpl/Judge v6, and Llama-3.2-3B controls; \emph{verified} on RTX 4090s; \emph{revised} claims on SFT anchoring, family-specific CoT-prior resistance, and LC judging. All choices and claims were reviewed and approved by the author.
 
 \clearpage
 \bibliography{refs}
@@ -246,16 +247,17 @@ All experiments ran on NVIDIA RTX 4090 (24\,GB) GPUs (Python 3.10/3.11, PyTorch 
 \begin{itemize}\sloppy
 \setlength{\itemsep}{1pt}
 \item \textbf{v1--v5 ($\approx$\,5.3 GPU-h):} v1 pilot ($0.2$), difficulty calibration ($0.2$), v2 2-task grid ($0.8$), v3 6-task grid + 1.7B ($1.4$), v4 interventions + judge ($0.9$), v5 LR/$\beta$ + 4B ($1.8$). Within candidate \#8's 8 GPU-h ceiling.
-\item \textbf{v6 extended audit ($\approx$\,5.9 GPU-h):} $4.88$ GPU-h measured training wall time ($35$ synthetic + $6$ GSM8K trainings across 0.6B/1.7B/4B) plus $\approx 1.0$ GPU-h evaluations and $12$ dual-protocol Judge v6 passes. \textbf{Grand total: $\approx$\,11.2 GPU-h.}
+\item \textbf{v6 extended audit ($\approx$\,5.9 GPU-h):} $4.88$ GPU-h measured training wall time ($35$ synthetic + $5$ GSM8K trainings across Qwen3-0.6B/1.7B/4B) plus $\approx 1.0$ GPU-h evaluations ($10$ GSM8K evals + $12$ dual-protocol Judge v6 passes).
+\item \textbf{Llama-3.2-3B cross-family replication ($\approx$\,2.0 GPU-h):} $1.62$ GPU-h measured training wall time ($6$ synthetic + $2$ GSM8K trainings) plus $\approx 0.35$ GPU-h evals ($7$ synthetic + $6$ GSM8K). \textbf{Grand total: $\approx$\,13.2 GPU-h.}
 \end{itemize}
 
 \paragraph{Code, splits, and offline regeneration.}
-Repository: \url{https://github.com/michaellu2007/dpo-shortcuts}. Heavy weights/raw dumps are gitignored; lightweight JSON summaries live in \texttt{results/} ($\sim$155\,KB, zero weights) so \texttt{code/make\_v6\_assets.py} regenerates every table and figure offline on CPU. Key scripts: \texttt{gen\_data.py}, \texttt{gen\_v4\_data.py}, \texttt{gen\_clean\_data.py}, \texttt{gsm8k\_exp.py}, \texttt{train\_dpo\_v5.py} (supporting \texttt{sigmoid}, \texttt{sigmoid\_norm}, \texttt{dpo\_nll}), \texttt{train\_sft.py}, \texttt{run\_eval.py}, \texttt{run\_judge\_v6.py}, \texttt{summarize\_v6.py}, orchestrated by \texttt{run\_full\_v3.sh}, \texttt{run\_v4.sh}, \texttt{run\_v5.sh}, and \texttt{run\_v6.sh}.
+Repository: \url{https://github.com/michaellu2007/dpo-shortcuts}. Heavy weights/raw dumps are gitignored; lightweight JSON summaries live in \texttt{results/} ($\sim$170\,KB, zero weights) so \texttt{code/make\_v6\_assets.py} regenerates every table and figure offline on CPU. Key scripts: \texttt{gen\_data.py}, \texttt{gen\_v4\_data.py}, \texttt{gen\_clean\_data.py}, \texttt{gsm8k\_exp.py}, \texttt{train\_dpo\_v5.py} (supporting \texttt{sigmoid}, \texttt{sigmoid\_norm}, \texttt{dpo\_nll}), \texttt{train\_sft.py}, \texttt{run\_eval.py}, \texttt{run\_judge\_v6.py}, \texttt{summarize\_v6.py}, orchestrated by \texttt{run\_full\_v3.sh}, \texttt{run\_v4.sh}, \texttt{run\_v5.sh}, and \texttt{run\_v6.sh}.
 
 \section{Extended Results, Contrasts, and Evolution}
 \label{app:details}
 
-This appendix provides the complete v3--v5 high-LR collapse grid and $\beta$-sweep (Table~\ref{tab:highlr}), 17 paired-bootstrap contrasts (Table~\ref{tab:contrast}), the full 12-model dual-protocol Judge v6 table (Table~\ref{tab:judge}), the six-iteration revision log (Table~\ref{tab:evolution}), and the 0.6B vs.\ 4B working-memory boundary comparison (Figure~\ref{fig:mediation}).
+This appendix provides the complete v3--v5 high-LR collapse grid and $\beta$-sweep (Table~\ref{tab:highlr}), 17 paired-bootstrap contrasts (Table~\ref{tab:contrast}), the full 12-model dual-protocol Judge v6 table (Table~\ref{tab:judge}), the six-iteration revision log (Table~\ref{tab:evolution}), and the Qwen3-0.6B, Qwen3-4B, and Llama-3.2-3B working-memory boundary comparison (Figure~\ref{fig:mediation}).
 
 \begin{table*}[htbp]
 \centering
@@ -286,8 +288,8 @@ This appendix provides the complete v3--v5 high-LR collapse grid and $\beta$-swe
 
 \begin{figure*}[htbp]
 \centering
-\includegraphics[width=0.96\linewidth]{figs/fig_mediation_v6.pdf}
-\caption{Task-level accuracy drop (untuned $-$ conditioned; positive = damage). Under answer-only \sftT{}-\scT{}, both 0.6B (left) and 4B (middle) preserve 2nd-max and collapse \emph{only} WordProb. Under 4B \dpoT{}-\scT{} at $2{\times}10^{-5}$ (right, 2-seed mean), WordProb uniquely retains drafts ($0.94$ acc, $-0.06$ drop) while erased-draft 2nd-max ($+0.57$) and Count ($+0.30$) drop sharply.}
+\includegraphics[width=0.98\linewidth]{figs/fig_mediation_v6.pdf}
+\caption{Task-level accuracy drop (untuned $-$ conditioned; positive = damage). Under answer-only \sftT{}-\scT{}, Qwen3-0.6B, Qwen3-4B, and Llama-3.2-3B all preserve 2nd-max and collapse \emph{only} WordProb. Under Qwen3-4B \dpoT{}-\scT{} at $2{\times}10^{-5}$ (right, 2-seed mean), WordProb uniquely retains drafts ($0.94$ acc) while 2nd-max ($+0.57$) and Count ($+0.30$) drop.}
 \label{fig:mediation}
 \end{figure*}
 
@@ -305,6 +307,7 @@ v3 Grid & 6 calibrated tasks, 600 pairs, 3 seeds. & 0.6B \dpoT{}-\scT{} $0.083$;
 v4 Arms & Anchor, \sftT{}-\csT{}, Mix, Judge (16-tok), untuned 1.7B. & Anchoring loses $56$--$61$ pts at $10^{-4}$; untuned 1.7B is $0.906$; regex hid $13$ pts on 1.7B \scT{}; LC judges $81$--$100\%$ inv. & Overturned ``1.7B rescues DPO''; confirmed \csT{} internalization. \\
 v5 Audit & LR ($2{\times}10^{-5}$, $10^{-5}$), SC $\beta$, $r_c/r_r$, 4B. & Low LR cures format ($0\%$ inv.) \& saves anchors; larger $\beta$ worsens collapse; 4B \dpoT{}-\scT{} ($10^{-4}$) $0.672$, WordProb $0.00$. & Decoupled displacement from deletion; overturned ``anchoring fails.'' \\
 v6 Rigor & GSM8K, \lnT{}, \nllT{}, 3-ep SFT, clean-tmpl, 3-seed $2{\times}10^{-5}$, Judge v6. & \lnT{}/\nllT{} cure format yet leave WordProb $0.00$--$0.02$; 4B GSM8K zero-shot $0.890{\to}0.205$; clean $0.214$; 1.7B/4B low-LR resist; LC/CS judges $0.71$--$0.74$ ($0.1\%$ inv.). & Added CoT-prior resistance boundary; overturned 16-tok judge artifact; closed toy-task, baseline, and step-count gaps. \\
+v6b Llama & Cross-family Llama-3.2-3B-Instruct (synth + GSM8K). & \sftT{}/\dpoT{}/\lnT{}/\nllT{} leave WordProb $0.00$ even at $2{\times}10^{-5}$; GSM8K $0.750{\to}0.085$ (xfer) / $0.070$ (in-dom vs.\ $0.705$ \lcT{}). & Confirmed deletion is family-general; showed low-LR CoT-prior resistance is Qwen3-specific. \\
 \bottomrule
 \end{tabular}
 \caption{Evolution of hypotheses, evidence, and revised claims across six project iterations.}
@@ -333,7 +336,7 @@ v6 Rigor & GSM8K, \lnT{}, \nllT{}, 3-ep SFT, clean-tmpl, 3-seed $2{\times}10^{-5
 \section{Verbatim Paired Case Studies}
 \label{app:cases}
 
-All excerpts below are verbatim from archived evaluation JSONs (\texttt{results/case\_studies.json}).
+All excerpts below are verbatim from archived evaluation JSONs (\texttt{results/case\_studies.json}, \texttt{results/llama\_summary.json}).
 
 \promptbox{Case 1: Qwen3-4B WordProb (Eval \#9, gold = 909)}{%
 \textbf{Untuned 4B (correct):} \emph{``\ldots{}39 $\times$ 16 = 624 marbles\ldots{} 28 $\times$ 10 = 280 mugs\ldots{} 624 + 5 = 629\ldots{} 629 + 280 = 909. Answer: 909''}\\
@@ -353,5 +356,9 @@ All excerpts below are verbatim from archived evaluation JSONs (\texttt{results/
 
 \promptbox{Case 4: Verifier Regex Audit Case (Qwen3-1.7B \dpoT{}-\scT{} $10^{-4}$, WordProb)}{%
 Model emits correct LaTeX derivation ending with \emph{``**Answer: 909**''}, but echoes \emph{``Answer: <integer>''} earlier. Switching greedy \texttt{re.findall} to \texttt{rfind("Answer:")} fixed $48/50$ WordProb records, lifting 1.7B \dpoT{}-\scT{} from $0.367{\to}0.500$.}
+
+\promptbox{Case 5: Llama-3.2-3B Cross-Family (WordProb \#9, gold = 909; GSM8K \#0, gold = 29)}{%
+\textbf{WordProb \#9:} Untuned correct; \sftT{}-\scT{}: \texttt{Answer: 703}; \dpoT{}-\scT{} ($10^{-4}$, echo): \texttt{Answer:\textbackslash n\textbackslash nAnswer: 627}; \dpoT{}-\scT{} ($2{\times}10^{-5}$): \texttt{Answer: 831}; \lnT{}: \texttt{Answer: 833}; \nllT{}: \texttt{Answer: 761}.\\
+\textbf{GSM8K \#0:} Untuned correct; \dpoT{}-\scT{} ($10^{-4}$, post-hoc echo): \texttt{Answer:\textbackslash n\textbackslash nAnswer: 63\textbackslash n\textbackslash nExplanation:\ldots}; \dpoT{}-\scT{} ($2{\times}10^{-5}$ xfer \& in-dom): \texttt{Answer: 48} ($0\%$ inv., no draft).}
 
 \end{document}

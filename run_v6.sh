@@ -96,5 +96,16 @@ for cond in sc lc; do
   "$PY" "$CODE/train_dpo_v5.py" --model "$M4B" --data "$V6_DATA/gsm8k/gsm8k_train_${cond}.jsonl" \
     --out "$V6_OUT/$name" --lr 2e-5 --beta 0.1 --batch-size 1 --grad-accum 16 --seed 0 --epochs 3 --max-length 768
   "$PY" "$CODE/gsm8k_exp.py" eval --model "$M4B" --adapter "$V6_OUT/$name/adapter" \
-    --eval-file "$V6_DATA/gsm8k/gsm8k_eval.jsonl" --out "$V6_OUT/gsm8k_eval_${cond}_4b.json" --batch-size 16
+    --eval-file "$V6_DATA/gsm8k/gsm8k_eval.jsonl" --out "$V6_OUT/gsm8k_eval_indomain_dpo_${cond}_4b.json" --batch-size 16
 done
+
+# Optional cross-family Llama-3.2-3B-Instruct replication
+if [ -n "${LLAMA3B:-}" ]; then
+  "$PY" "$CODE/train_sft.py" --model "$LLAMA3B" --data "$PROJ_DATA/sft_sc.jsonl" \
+    --out "$V6_OUT/sft_sc_llama3b" --epochs 3 --lr 1e-4 --batch-size 1 --grad-accum 16 --seed 0 --grad-checkpointing
+  dpo_job "dpo_sc_llama3b_lr1e4" "$LLAMA3B" "$PROJ_DATA/train_sc.jsonl" 1e-4 0.1 sigmoid 1 16 0
+  dpo_job "dpo_sc_llama3b_lr2e5" "$LLAMA3B" "$PROJ_DATA/train_sc.jsonl" 2e-5 0.1 sigmoid 1 16 0
+  dpo_job "dpo_lc_llama3b_lr2e5" "$LLAMA3B" "$PROJ_DATA/train_lc.jsonl" 2e-5 0.1 sigmoid 1 16 0
+  dpo_job "ln_dpo_sc_llama3b_lr2e5" "$LLAMA3B" "$PROJ_DATA/train_sc.jsonl" 2e-5 2.0 sigmoid_norm 1 16 0
+  dpo_job "dpo_nll_sc_llama3b_lr2e5" "$LLAMA3B" "$PROJ_DATA/train_sc.jsonl" 2e-5 0.1 dpo_nll 1 16 0
+fi

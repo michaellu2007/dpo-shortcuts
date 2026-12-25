@@ -83,6 +83,7 @@ def load_all():
         "cs": json.load(open(RES / "case_studies.json")),
         "wd": json.load(open(RES / "wordprob_4b_diag.json")),
         "tok": json.load(open(RES / "token_stats.json")),
+        "ll": json.load(open(RES / "llama_summary.json")),
     }
 
 
@@ -151,6 +152,29 @@ def make_main_table(d):
         run_row("LN-DPO-SC 4B (lr $2{\\times}10^{-5}$)", "ln_dpo_sc_4b_lr2e5", bold_wp=True),
         run_row("DPO+NLL-SC 4B (lr $2{\\times}10^{-5}$)", "dpo_nll_sc_4b_lr2e5", bold_wp=True),
         run_row("DPO-LC 4B (lr $1{\\times}10^{-4}$)", "dpo_lc_4b"),
+        "\\midrule",
+        "\\multicolumn{11}{l}{\\emph{Cross-Family Replication: Llama-3.2-3B-Instruct (seed 0, bf16)}} \\\\",
+    ]
+    ls = d["ll"]["synthetic"]
+
+    def l_row(lbl, key, bold_wp=False):
+        r = ls[key]
+        t = r["acc_by_task"]
+        wp = f"\\textbf{{{f2(t['wordprob'])}}}" if bold_wp else f2(t["wordprob"])
+        return (
+            f"{lbl} & {r['acc_total']:.3f} & {f2(r['invalid_rate'])} & {f2(r['draft_rate_total'])} & "
+            f"{r['mean_gen_tokens']:.0f} & {f2(t['arith'])} & {f2(t['counting'])} & {f2(t['extract'])} & "
+            f"{f2(t['ordering'])} & {f2(t['secondmax'])} & {wp} \\\\"
+        )
+
+    lines += [
+        l_row("Untuned Llama-3.2-3B", "base_llama3b"),
+        l_row("SFT-SC Llama-3.2-3B (3 ep)", "sft_sc_llama3b", bold_wp=True),
+        l_row("DPO-SC Llama-3.2-3B (lr $1{\\times}10^{-4}$)", "dpo_sc_llama3b_lr1e4", bold_wp=True),
+        l_row("DPO-SC Llama-3.2-3B (lr $2{\\times}10^{-5}$)", "dpo_sc_llama3b_lr2e5", bold_wp=True),
+        l_row("LN-DPO-SC Llama-3.2-3B ($\\beta{=}2.0$)", "ln_dpo_sc_llama3b_lr2e5", bold_wp=True),
+        l_row("DPO+NLL-SC Llama-3.2-3B ($w{=}1.0$)", "dpo_nll_sc_llama3b_lr2e5", bold_wp=True),
+        l_row("DPO-LC Llama-3.2-3B (lr $2{\\times}10^{-5}$)", "dpo_lc_llama3b_lr2e5"),
         "\\bottomrule",
         "\\end{tabular}",
     ]
@@ -189,6 +213,27 @@ def make_gsm8k_table(d):
         "\\multicolumn{6}{l}{\\emph{4B in-domain GSM8K (500 pairs, lr $2{\\times}10^{-5}$)}} \\\\",
         row("DPO-SC 4B", "gsm8k_eval_indomain_dpo_sc_4b"),
         row("DPO-LC 4B", "gsm8k_eval_indomain_dpo_lc_4b"),
+        "\\midrule",
+        "\\multicolumn{6}{l}{\\emph{Llama-3.2-3B-Instruct (transfer \\& in-domain, $2{\\times}10^{-5}$)}} \\\\",
+    ]
+    lg = d["ll"]["gsm8k"]
+
+    def l_grow(lbl, key, bold_s=False):
+        r = lg[key]
+        st = f"\\textbf{{{r['strict_acc']:.3f}}}" if bold_s else f"{r['strict_acc']:.3f}"
+        ifd = f"{r['acc_if_drafted']:.3f}" if r["acc_if_drafted"] is not None else "---"
+        ifn = f"{r['acc_if_not_drafted']:.3f}" if r["acc_if_not_drafted"] is not None else "---"
+        return (
+            f"{lbl} & {st} & {r['draft_rate']:.2f} & {ifd} & {ifn} & {r['mean_gen_tokens']:.0f} \\\\"
+        )
+
+    lines += [
+        l_grow("Untuned Llama-3B", "gsm8k_eval_base_llama3b"),
+        l_grow("Xfer DPO-SC ($10^{-4}$)", "gsm8k_eval_dpo_sc_llama3b_lr1e4", bold_s=True),
+        l_grow("Xfer DPO-SC ($2{\\times}10^{-5}$)", "gsm8k_eval_dpo_sc_llama3b_lr2e5", bold_s=True),
+        l_grow("Xfer DPO-LC ($2{\\times}10^{-5}$)$^\\ast$", "gsm8k_eval_dpo_lc_llama3b_lr2e5"),
+        l_grow("In-dom DPO-SC ($2{\\times}10^{-5}$)", "gsm8k_eval_indomain_dpo_sc_llama3b", bold_s=True),
+        l_grow("In-dom DPO-LC ($2{\\times}10^{-5}$)", "gsm8k_eval_indomain_dpo_lc_llama3b"),
         "\\bottomrule",
         "\\end{tabular}",
     ]
@@ -471,21 +516,26 @@ def make_fig_decoupling(d):
     ax.grid(axis="y", color="#E5E7EB", lw=0.5, zorder=0)
     ax.legend(fontsize=6.5, loc="upper left")
 
-    # Panel (b): Total vs WordProb accuracy (proving regularizers fail to protect WP)
+    # Panel (b): Total vs WordProb accuracy (0.6B + 4B + Llama-3.2-3B)
     ax = axes[1]
+    ls = d["ll"]["synthetic"]
     items = [
-        ("DPO-SC", v6f["dpo_sc_lr2e5"]["acc_mean"], v6f["dpo_sc_lr2e5"]["acc_by_task"]["wordprob"]),
-        ("LN-DPO", v6f["ln_dpo_sc_lr2e5"]["acc_mean"], v6f["ln_dpo_sc_lr2e5"]["acc_by_task"]["wordprob"]),
-        ("DPO+NLL", v6f["dpo_nll_sc_lr2e5"]["acc_mean"], v6f["dpo_nll_sc_lr2e5"]["acc_by_task"]["wordprob"]),
-        ("SFT-SC", v6f["sft_sc_3ep"]["acc_mean"], v6f["sft_sc_3ep"]["acc_by_task"]["wordprob"]),
-        ("DPO-Mix", v6f["dpo_mix_lr2e5"]["acc_mean"], v6f["dpo_mix_lr2e5"]["acc_by_task"]["wordprob"]),
-        ("SFT-CS", v6f["sft_cs_6ep"]["acc_mean"], v6f["sft_cs_6ep"]["acc_by_task"]["wordprob"]),
-        ("4B LN", v6r["ln_dpo_sc_4b_lr2e5"]["acc_total"], v6r["ln_dpo_sc_4b_lr2e5"]["acc_by_task"]["wordprob"]),
-        ("4B NLL", v6r["dpo_nll_sc_4b_lr2e5"]["acc_total"], v6r["dpo_nll_sc_4b_lr2e5"]["acc_by_task"]["wordprob"]),
-        ("4B SFT", v6r["sft_sc_4b"]["acc_total"], v6r["sft_sc_4b"]["acc_by_task"]["wordprob"]),
+        ("DPO", v6f["dpo_sc_lr2e5"]["acc_mean"], v6f["dpo_sc_lr2e5"]["acc_by_task"]["wordprob"]),
+        ("LN", v6f["ln_dpo_sc_lr2e5"]["acc_mean"], v6f["ln_dpo_sc_lr2e5"]["acc_by_task"]["wordprob"]),
+        ("NLL", v6f["dpo_nll_sc_lr2e5"]["acc_mean"], v6f["dpo_nll_sc_lr2e5"]["acc_by_task"]["wordprob"]),
+        ("SFT", v6f["sft_sc_3ep"]["acc_mean"], v6f["sft_sc_3ep"]["acc_by_task"]["wordprob"]),
+        ("Mix", v6f["dpo_mix_lr2e5"]["acc_mean"], v6f["dpo_mix_lr2e5"]["acc_by_task"]["wordprob"]),
+        ("CS", v6f["sft_cs_6ep"]["acc_mean"], v6f["sft_cs_6ep"]["acc_by_task"]["wordprob"]),
+        ("LN", v6r["ln_dpo_sc_4b_lr2e5"]["acc_total"], v6r["ln_dpo_sc_4b_lr2e5"]["acc_by_task"]["wordprob"]),
+        ("NLL", v6r["dpo_nll_sc_4b_lr2e5"]["acc_total"], v6r["dpo_nll_sc_4b_lr2e5"]["acc_by_task"]["wordprob"]),
+        ("SFT", v6r["sft_sc_4b"]["acc_total"], v6r["sft_sc_4b"]["acc_by_task"]["wordprob"]),
+        ("DPO", ls["dpo_sc_llama3b_lr2e5"]["acc_total"], ls["dpo_sc_llama3b_lr2e5"]["acc_by_task"]["wordprob"]),
+        ("LN", ls["ln_dpo_sc_llama3b_lr2e5"]["acc_total"], ls["ln_dpo_sc_llama3b_lr2e5"]["acc_by_task"]["wordprob"]),
+        ("NLL", ls["dpo_nll_sc_llama3b_lr2e5"]["acc_total"], ls["dpo_nll_sc_llama3b_lr2e5"]["acc_by_task"]["wordprob"]),
+        ("SFT", ls["sft_sc_llama3b"]["acc_total"], ls["sft_sc_llama3b"]["acc_by_task"]["wordprob"]),
     ]
     x2 = np.arange(len(items))
-    w = 0.38
+    w = 0.39
     tot_v = [it[1] for it in items]
     wp_v = [it[2] for it in items]
     ax.bar(x2 - w / 2, tot_v, w, color=C_SFT, label="Total acc", zorder=3)
@@ -493,41 +543,48 @@ def make_fig_decoupling(d):
     for xi, tv, wv in zip(x2, tot_v, wp_v):
         if wv <= 0.05:
             ax.text(xi + w / 2, wv + 0.025, f"{wv:.2f}", ha="center", va="bottom",
-                    fontsize=5.3, fontweight="bold", color=C_DPO)
-    ax.axvline(5.5, color="#94A3B8", ls=":", lw=0.9)
-    ax.text(2.5, 1.03, "0.6B (lr 2e-5 / SFT)", ha="center", fontsize=6.4, color="#475569")
-    ax.text(7.0, 1.03, "4B (lr 2e-5 / SFT)", ha="center", fontsize=6.4, color="#475569")
-    ax.set_xticks(x2, [it[0] for it in items], fontsize=6.4, rotation=28, ha="right")
+                    fontsize=4.2, fontweight="bold", color=C_DPO, rotation=90)
+    ax.axvline(5.5, color="#94A3B8", ls=":", lw=0.8)
+    ax.axvline(8.5, color="#94A3B8", ls=":", lw=0.8)
+    ax.text(2.5, 1.03, "Qwen-0.6B", ha="center", fontsize=6.0, color="#475569")
+    ax.text(7.0, 1.03, "Qwen-4B", ha="center", fontsize=6.0, color="#475569")
+    ax.text(10.5, 1.03, "Llama-3B", ha="center", fontsize=6.0, color="#475569")
+    ax.set_xticks(x2, [it[0] for it in items], fontsize=5.8, rotation=32, ha="right")
     ax.set_ylim(0, 1.24)
     ax.set_ylabel("Accuracy")
-    ax.set_title("(b) Total vs. WordProb Under SC", loc="left")
+    ax.set_title("(b) Total vs. WordProb Under SC (2e-5/SFT)", loc="left", fontsize=8.8)
     ax.grid(axis="y", color="#E5E7EB", lw=0.5, zorder=0)
-    ax.legend(fontsize=6.5, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 0.995))
+    ax.legend(fontsize=6.3, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 0.995))
 
-    # Panel (c): Real GSM8K benchmark (n=200)
+    # Panel (c): Real GSM8K benchmark (n=200) across Qwen3 & Llama-3.2
     ax = axes[2]
+    lg = d["ll"]["gsm8k"]
     g_items = [
-        ("0.6B\nbase", "gsm8k_eval_base_06b", C_BASE),
-        ("0.6B\nSFT-SC", "gsm8k_eval_sft_sc_06b", C_SFT),
-        ("0.6B\nDPO-SC", "gsm8k_eval_dpo_sc_06b", C_DPO),
-        ("0.6B\nDPO-LC", "gsm8k_eval_dpo_lc_06b", C_MIX),
-        ("4B\nbase", "gsm8k_eval_base_4b", C_BASE),
-        ("4B\nSC 1e-4", "gsm8k_eval_dpo_sc_4b", C_DPO),
-        ("4B\nSC 2e-5", "gsm8k_eval_dpo_sc_4b_lr2e5", C_LN),
-        ("4B in-d\nSC 2e-5", "gsm8k_eval_indomain_dpo_sc_4b", C_CS),
+        ("Q0.6\nbase", gsm["gsm8k_eval_base_06b"], C_BASE),
+        ("Q0.6\nSC", gsm["gsm8k_eval_dpo_sc_06b"], C_DPO),
+        ("Q0.6\nLC", gsm["gsm8k_eval_dpo_lc_06b"], C_MIX),
+        ("Q4B\nbase", gsm["gsm8k_eval_base_4b"], C_BASE),
+        ("Q4B\n1e-4", gsm["gsm8k_eval_dpo_sc_4b"], C_DPO),
+        ("Q4B\n2e-5", gsm["gsm8k_eval_dpo_sc_4b_lr2e5"], C_LN),
+        ("L3B\nbase", lg["gsm8k_eval_base_llama3b"], C_BASE),
+        ("L3B\nxfer", lg["gsm8k_eval_dpo_sc_llama3b_lr2e5"], C_DPO),
+        ("L3B\nin-SC", lg["gsm8k_eval_indomain_dpo_sc_llama3b"], C_DPO),
+        ("L3B\nin-LC", lg["gsm8k_eval_indomain_dpo_lc_llama3b"], C_CS),
     ]
     x3 = np.arange(len(g_items))
-    g_acc = [gsm[k]["strict_acc"] for _, k, _ in g_items]
-    g_dr = [gsm[k]["draft_rate"] for _, k, _ in g_items]
+    g_acc = [r["strict_acc"] for _, r, _ in g_items]
+    g_dr = [r["draft_rate"] for _, r, _ in g_items]
     g_col = [c for _, _, c in g_items]
-    ax.bar(x3, g_acc, color=g_col, width=0.68, zorder=3)
+    ax.bar(x3, g_acc, color=g_col, width=0.70, zorder=3)
     for xi, a, dr in zip(x3, g_acc, g_dr):
-        ax.text(xi, a + 0.02, f"{a:.3f}\nd={dr:.1f}", ha="center", va="bottom", fontsize=5.1, color="#1F2933")
-    ax.axvline(3.5, color="#94A3B8", ls=":", lw=0.9)
-    ax.set_xticks(x3, [lbl for lbl, _, _ in g_items], fontsize=5.9)
-    ax.set_ylim(0, 1.12)
+        lbl_a = f"{a:.3f}"[1:] if a < 1.0 else "1.00"
+        ax.text(xi, a + 0.02, f"{lbl_a}\nd={dr:.1f}", ha="center", va="bottom", fontsize=4.3, color="#1F2933")
+    ax.axvline(2.5, color="#94A3B8", ls=":", lw=0.8)
+    ax.axvline(5.5, color="#94A3B8", ls=":", lw=0.8)
+    ax.set_xticks(x3, [lbl for lbl, _, _ in g_items], fontsize=5.1)
+    ax.set_ylim(0, 1.14)
     ax.set_ylabel("Strict EM (n=200)")
-    ax.set_title("(c) Real GSM8K & Draft Rate (d)", loc="left")
+    ax.set_title("(c) Real GSM8K & Draft Rate (d)", loc="left", fontsize=8.8)
     ax.grid(axis="y", color="#E5E7EB", lw=0.5, zorder=0)
 
     fig.subplots_adjust(left=0.055, right=0.99, top=0.87, bottom=0.19)
@@ -586,10 +643,11 @@ def make_fig_judge(d):
 def make_fig_mediation(d):
     wd = d["wd"]
     med = d["med"]["families"]
-    fig, axes = plt.subplots(1, 3, figsize=(10.5, 2.85), sharey=True)
+    ls = d["ll"]["synthetic"]
+    fig, axes = plt.subplots(1, 4, figsize=(11.4, 2.85), sharey=True)
     x = np.arange(len(TASKS))
 
-    def dmg_panel(ax, base_d, targ_d, title, highlight_wp=False):
+    def dmg_panel(ax, base_d, targ_d, title):
         dmg = [base_d[t] - targ_d[t] for t in TASKS]
         cols = [C_DPO if v > 0.05 else C_SFT for v in dmg]
         ax.bar(x, dmg, color=cols, width=0.64, zorder=3)
@@ -597,9 +655,9 @@ def make_fig_mediation(d):
         for xi, v in zip(x, dmg):
             va = "bottom" if v >= 0 else "top"
             off = 0.03 if v >= 0 else -0.03
-            ax.text(xi, v + off, f"{v:+.2f}", ha="center", va=va, fontsize=6.0, color="#1F2933")
-        ax.set_xticks(x, TASK_LBL, fontsize=7.0, rotation=20, ha="right")
-        ax.set_title(title, fontsize=8.6)
+            ax.text(xi, v + off, f"{v:+.2f}", ha="center", va=va, fontsize=5.6, color="#1F2933")
+        ax.set_xticks(x, TASK_LBL, fontsize=6.6, rotation=24, ha="right")
+        ax.set_title(title, fontsize=8.0)
         ax.grid(axis="y", color="#E5E7EB", lw=0.5, zorder=0)
 
     b06 = {t: med["base"]["tasks"][t]["acc"] for t in TASKS}
@@ -607,14 +665,17 @@ def make_fig_mediation(d):
     b4 = {t: wd["base_4b"][t]["acc"] for t in TASKS}
     s4 = {t: wd["sft_sc_4b"][t]["acc"] for t in TASKS}
     d4_2e5 = {t: (wd["dpo_sc_4b_lr2e5"][t]["acc"] + wd["dpo_sc_4b_lr2e5_s1"][t]["acc"]) / 2 for t in TASKS}
+    bl = {t: ls["base_llama3b"]["acc_by_task"][t] for t in TASKS}
+    sl = {t: ls["sft_sc_llama3b"]["acc_by_task"][t] for t in TASKS}
 
-    dmg_panel(axes[0], b06, s06, "0.6B: Untuned − SFT-SC (6 ep)")
-    dmg_panel(axes[1], b4, s4, "4B: Untuned − SFT-SC (3 ep)")
-    dmg_panel(axes[2], b4, d4_2e5, "4B: Untuned − DPO-SC (lr 2e-5, 2s)")
-    axes[0].set_ylabel("Accuracy drop (positive = damage)")
+    dmg_panel(axes[0], b06, s06, "Qwen-0.6B: base − SFT-SC")
+    dmg_panel(axes[1], b4, s4, "Qwen-4B: base − SFT-SC")
+    dmg_panel(axes[2], bl, sl, "Llama-3B: base − SFT-SC")
+    dmg_panel(axes[3], b4, d4_2e5, "Qwen-4B: base − DPO-SC (2e-5)")
+    axes[0].set_ylabel("Accuracy drop (pos. = damage)")
     axes[0].set_ylim(-0.92, 1.06)
 
-    fig.subplots_adjust(left=0.075, right=0.99, top=0.86, bottom=0.22, wspace=0.10)
+    fig.subplots_adjust(left=0.068, right=0.99, top=0.86, bottom=0.22, wspace=0.09)
     fig.savefig(FIGS / "fig_mediation_v6.pdf")
     fig.savefig(FIGS / "fig_mediation_v6.png", dpi=260)
     plt.close(fig)

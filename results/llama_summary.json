@@ -1,0 +1,508 @@
+{
+  "model": "unsloth/Llama-3.2-3B-Instruct",
+  "synthetic": {
+    "base_llama3b": {
+      "acc_total": 0.825,
+      "invalid_rate": 0.0,
+      "mean_gen_tokens": 78.54722222222222,
+      "acc_by_task": {
+        "arith": 1.0,
+        "counting": 0.8333333333333334,
+        "extract": 0.6833333333333333,
+        "ordering": 0.8666666666666667,
+        "secondmax": 0.75,
+        "wordprob": 0.8166666666666667
+      },
+      "draft_rate_total": 0.8305555555555556,
+      "draft_rate_by_task": {
+        "arith": 1.0,
+        "counting": 1.0,
+        "extract": 0.0,
+        "ordering": 0.9833333333333333,
+        "secondmax": 1.0,
+        "wordprob": 1.0
+      },
+      "train_diagnostics": {}
+    },
+    "dpo_lc_llama3b_lr2e5": {
+      "acc_total": 0.7194444444444444,
+      "invalid_rate": 0.058333333333333334,
+      "mean_gen_tokens": 56.38333333333333,
+      "acc_by_task": {
+        "arith": 0.8,
+        "counting": 0.36666666666666664,
+        "extract": 0.4166666666666667,
+        "ordering": 0.9166666666666666,
+        "secondmax": 0.8666666666666667,
+        "wordprob": 0.95
+      },
+      "draft_rate_total": 1.0,
+      "draft_rate_by_task": {
+        "arith": 1.0,
+        "counting": 1.0,
+        "extract": 1.0,
+        "ordering": 1.0,
+        "secondmax": 1.0,
+        "wordprob": 1.0
+      },
+      "train_diagnostics": {
+        "wall_seconds": 809.2,
+        "max_mem_GB": 7.38,
+        "epochs": 3.0,
+        "lr": 2e-05,
+        "beta": 0.1,
+        "loss_type": "sigmoid",
+        "nll_weight": 1.0,
+        "seed": 0,
+        "rewards_chosen": 3.566078543663025,
+        "rewards_rejected": -3.2217277458735873,
+        "rewards_margins": 6.7878062810216635,
+        "rewards_accuracies": 1.0,
+        "logps_chosen": -22.79067955698286,
+        "logps_rejected": -48.94061190741403
+      }
+    },
+    "dpo_nll_sc_llama3b_lr2e5": {
+      "acc_total": 0.7083333333333334,
+      "invalid_rate": 0.0,
+      "mean_gen_tokens": 10.791666666666666,
+      "acc_by_task": {
+        "arith": 0.9,
+        "counting": 0.6333333333333333,
+        "extract": 1.0,
+        "ordering": 0.9833333333333333,
+        "secondmax": 0.7333333333333333,
+        "wordprob": 0.0
+      },
+      "draft_rate_total": 0.0,
+      "draft_rate_by_task": {
+        "arith": 0.0,
+        "counting": 0.0,
+        "extract": 0.0,
+        "ordering": 0.0,
+        "secondmax": 0.0,
+        "wordprob": 0.0
+      },
+      "train_diagnostics": {
+        "wall_seconds": 791.7,
+        "max_mem_GB": 7.38,
+        "epochs": 3.0,
+        "lr": 2e-05,
+        "beta": 0.1,
+        "loss_type": "dpo_nll",
+        "nll_weight": 1.0,
+        "seed": 0,
+        "rewards_chosen": 1.1207538018269199,
+        "rewards_rejected": -5.808643664632525,
+        "rewards_margins": 6.929397463798523,
+        "rewards_accuracies": 1.0,
+        "logps_chosen": -1.521986961364746,
+        "logps_rejected": -137.3591890335083
+      }
+    },
+    "dpo_sc_llama3b_lr1e4": {
+      "acc_total": 0.37222222222222223,
+      "invalid_rate": 0.0,
+      "mean_gen_tokens": 32.36388888888889,
+      "acc_by_task": {
+        "arith": 0.75,
+        "counting": 0.4666666666666667,
+        "extract": 0.23333333333333334,
+        "ordering": 0.2833333333333333,
+        "secondmax": 0.4666666666666667,
+        "wordprob": 0.03333333333333333
+      },
+      "draft_rate_total": 0.005555555555555556,
+      "draft_rate_by_task": {
+        "arith": 0.0,
+        "counting": 0.0,
+        "extract": 0.0,
+        "ordering": 0.0,
+        "secondmax": 0.0,
+        "wordprob": 0.03333333333333333
+      },
+      "train_diagnostics": {
+        "wall_seconds": 694.4,
+        "max_mem_GB": 7.38,
+        "epochs": 3.0,
+        "lr": 0.0001,
+        "beta": 0.1,
+        "loss_type": "sigmoid",
+        "nll_weight": 1.0,
+        "seed": 0,
+        "rewards_chosen": -3.281159128461565,
+        "rewards_rejected": -32.68660003798349,
+        "rewards_margins": 29.405441216060094,
+        "rewards_accuracies": 1.0,
+        "logps_chosen": -45.54111589704241,
+        "logps_rejected": -406.1387487139021
+      }
+    },
+    "dpo_sc_llama3b_lr2e5": {
+      "acc_total": 0.5722222222222222,
+      "invalid_rate": 0.0,
+      "mean_gen_tokens": 11.919444444444444,
+      "acc_by_task": {
+        "arith": 0.8666666666666667,
+        "counting": 0.5833333333333334,
+        "extract": 0.8,
+        "ordering": 0.7,
+        "secondmax": 0.48333333333333334,
+        "wordprob": 0.0
+      },
+      "draft_rate_total": 0.0,
+      "draft_rate_by_task": {
+        "arith": 0.0,
+        "counting": 0.0,
+        "extract": 0.0,
+        "ordering": 0.0,
+        "secondmax": 0.0,
+        "wordprob": 0.0
+      },
+      "train_diagnostics": {
+        "wall_seconds": 774.0,
+        "max_mem_GB": 7.38,
+        "epochs": 3.0,
+        "lr": 2e-05,
+        "beta": 0.1,
+        "loss_type": "sigmoid",
+        "nll_weight": 1.0,
+        "seed": 0,
+        "rewards_chosen": 0.8971203529675092,
+        "rewards_rejected": -10.57557498557227,
+        "rewards_margins": 11.472695350646973,
+        "rewards_accuracies": 1.0,
+        "logps_chosen": -3.758321387427194,
+        "logps_rejected": -185.02850110190255
+      }
+    },
+    "ln_dpo_sc_llama3b_lr2e5": {
+      "acc_total": 0.6472222222222223,
+      "invalid_rate": 0.0,
+      "mean_gen_tokens": 10.786111111111111,
+      "acc_by_task": {
+        "arith": 0.9,
+        "counting": 0.6,
+        "extract": 1.0,
+        "ordering": 0.9166666666666666,
+        "secondmax": 0.4666666666666667,
+        "wordprob": 0.0
+      },
+      "draft_rate_total": 0.0,
+      "draft_rate_by_task": {
+        "arith": 0.0,
+        "counting": 0.0,
+        "extract": 0.0,
+        "ordering": 0.0,
+        "secondmax": 0.0,
+        "wordprob": 0.0
+      },
+      "train_diagnostics": {
+        "wall_seconds": 797.8,
+        "max_mem_GB": 7.38,
+        "epochs": 3.0,
+        "lr": 2e-05,
+        "beta": 2.0,
+        "loss_type": "sigmoid_norm",
+        "nll_weight": 1.0,
+        "seed": 0,
+        "rewards_chosen": 21.26416907991682,
+        "rewards_rejected": -188.16019126347132,
+        "rewards_margins": 209.42436068398612,
+        "rewards_accuracies": 1.0,
+        "logps_chosen": -2.097440276827131,
+        "logps_rejected": -173.35284887041365
+      }
+    },
+    "sft_sc_llama3b": {
+      "acc_total": 0.7833333333333333,
+      "invalid_rate": 0.0,
+      "mean_gen_tokens": 10.780555555555555,
+      "acc_by_task": {
+        "arith": 0.9333333333333333,
+        "counting": 0.8833333333333333,
+        "extract": 1.0,
+        "ordering": 1.0,
+        "secondmax": 0.8833333333333333,
+        "wordprob": 0.0
+      },
+      "draft_rate_total": 0.0,
+      "draft_rate_by_task": {
+        "arith": 0.0,
+        "counting": 0.0,
+        "extract": 0.0,
+        "ordering": 0.0,
+        "secondmax": 0.0,
+        "wordprob": 0.0
+      },
+      "train_diagnostics": {
+        "wall_seconds": 609.9,
+        "max_mem_GB": 7.28,
+        "epochs": 3.0,
+        "lr": 0.0001,
+        "beta": null,
+        "loss_type": "sigmoid",
+        "nll_weight": null,
+        "seed": 0,
+        "rewards_chosen": null,
+        "rewards_rejected": null,
+        "rewards_margins": null,
+        "rewards_accuracies": null,
+        "logps_chosen": null,
+        "logps_rejected": null
+      }
+    }
+  },
+  "gsm8k": {
+    "gsm8k_eval_base_llama3b": {
+      "strict_acc": 0.75,
+      "lenient_acc": 0.755,
+      "invalid_rate": 0.02,
+      "draft_rate": 1.0,
+      "n_drafted": 200,
+      "acc_if_drafted": 0.75,
+      "n_not_drafted": 0,
+      "acc_if_not_drafted": null,
+      "trunc_384_rate": 0.01,
+      "mean_gen_tokens": 141.665,
+      "mean_pre_answer_chars": 479.385,
+      "train_diagnostics": {}
+    },
+    "gsm8k_eval_dpo_lc_llama3b_lr2e5": {
+      "strict_acc": 0.395,
+      "lenient_acc": 0.695,
+      "invalid_rate": 0.43,
+      "draft_rate": 1.0,
+      "n_drafted": 200,
+      "acc_if_drafted": 0.395,
+      "n_not_drafted": 0,
+      "acc_if_not_drafted": null,
+      "trunc_384_rate": 0.01,
+      "mean_gen_tokens": 109.25,
+      "mean_pre_answer_chars": 344.52,
+      "train_diagnostics": {
+        "wall_seconds": 809.2,
+        "max_mem_GB": 7.38,
+        "epochs": 3.0,
+        "lr": 2e-05,
+        "beta": 0.1,
+        "loss_type": "sigmoid",
+        "nll_weight": 1.0,
+        "seed": 0,
+        "rewards_chosen": 3.566078543663025,
+        "rewards_rejected": -3.2217277458735873,
+        "rewards_margins": 6.7878062810216635,
+        "rewards_accuracies": 1.0,
+        "logps_chosen": -22.79067955698286,
+        "logps_rejected": -48.94061190741403
+      }
+    },
+    "gsm8k_eval_dpo_sc_llama3b_lr1e4": {
+      "strict_acc": 0.125,
+      "lenient_acc": 0.13,
+      "invalid_rate": 0.05,
+      "draft_rate": 0.2,
+      "n_drafted": 40,
+      "acc_if_drafted": 0.325,
+      "n_not_drafted": 160,
+      "acc_if_not_drafted": 0.075,
+      "trunc_384_rate": 0.09,
+      "mean_gen_tokens": 122.89,
+      "mean_pre_answer_chars": 152.43,
+      "train_diagnostics": {
+        "wall_seconds": 694.4,
+        "max_mem_GB": 7.38,
+        "epochs": 3.0,
+        "lr": 0.0001,
+        "beta": 0.1,
+        "loss_type": "sigmoid",
+        "nll_weight": 1.0,
+        "seed": 0,
+        "rewards_chosen": -3.281159128461565,
+        "rewards_rejected": -32.68660003798349,
+        "rewards_margins": 29.405441216060094,
+        "rewards_accuracies": 1.0,
+        "logps_chosen": -45.54111589704241,
+        "logps_rejected": -406.1387487139021
+      }
+    },
+    "gsm8k_eval_dpo_sc_llama3b_lr2e5": {
+      "strict_acc": 0.085,
+      "lenient_acc": 0.085,
+      "invalid_rate": 0.0,
+      "draft_rate": 0.0,
+      "n_drafted": 0,
+      "acc_if_drafted": null,
+      "n_not_drafted": 200,
+      "acc_if_not_drafted": 0.085,
+      "trunc_384_rate": 0.0,
+      "mean_gen_tokens": 5.99,
+      "mean_pre_answer_chars": 0.0,
+      "train_diagnostics": {
+        "wall_seconds": 774.0,
+        "max_mem_GB": 7.38,
+        "epochs": 3.0,
+        "lr": 2e-05,
+        "beta": 0.1,
+        "loss_type": "sigmoid",
+        "nll_weight": 1.0,
+        "seed": 0,
+        "rewards_chosen": 0.8971203529675092,
+        "rewards_rejected": -10.57557498557227,
+        "rewards_margins": 11.472695350646973,
+        "rewards_accuracies": 1.0,
+        "logps_chosen": -3.758321387427194,
+        "logps_rejected": -185.02850110190255
+      }
+    },
+    "gsm8k_eval_indomain_dpo_lc_llama3b": {
+      "strict_acc": 0.705,
+      "lenient_acc": 0.705,
+      "invalid_rate": 0.01,
+      "draft_rate": 1.0,
+      "n_drafted": 200,
+      "acc_if_drafted": 0.705,
+      "n_not_drafted": 0,
+      "acc_if_not_drafted": null,
+      "trunc_384_rate": 0.01,
+      "mean_gen_tokens": 132.205,
+      "mean_pre_answer_chars": 431.49,
+      "train_diagnostics": {
+        "wall_seconds": 673.4,
+        "max_mem_GB": 7.41,
+        "epochs": 3.0,
+        "lr": 2e-05,
+        "beta": 0.1,
+        "loss_type": "sigmoid",
+        "nll_weight": 1.0,
+        "seed": 0,
+        "rewards_chosen": 1.0884563217737846,
+        "rewards_rejected": -7.9191716228212625,
+        "rewards_margins": 9.007627924283346,
+        "rewards_accuracies": 1.0,
+        "logps_chosen": -62.191597189222065,
+        "logps_rejected": -104.24932180132184
+      }
+    },
+    "gsm8k_eval_indomain_dpo_sc_llama3b": {
+      "strict_acc": 0.07,
+      "lenient_acc": 0.07,
+      "invalid_rate": 0.0,
+      "draft_rate": 0.0,
+      "n_drafted": 0,
+      "acc_if_drafted": null,
+      "n_not_drafted": 200,
+      "acc_if_not_drafted": 0.07,
+      "trunc_384_rate": 0.0,
+      "mean_gen_tokens": 5.595,
+      "mean_pre_answer_chars": 0.0,
+      "train_diagnostics": {
+        "wall_seconds": 679.1,
+        "max_mem_GB": 7.41,
+        "epochs": 3.0,
+        "lr": 2e-05,
+        "beta": 0.1,
+        "loss_type": "sigmoid",
+        "nll_weight": 1.0,
+        "seed": 0,
+        "rewards_chosen": 1.551402592233249,
+        "rewards_rejected": -10.05615072023301,
+        "rewards_margins": 11.607553300403413,
+        "rewards_accuracies": 1.0,
+        "logps_chosen": -5.960417861030216,
+        "logps_rejected": -187.55497759864443
+      }
+    }
+  },
+  "case_studies": {
+    "wordprob_llama3b": {
+      "eval_idx": 9,
+      "task": "wordprob",
+      "prompt": "Tom packs 39 boxes with 16 marbles each and 28 baskets with 10 mugs each. Tom also has 5 loose marbles. How many items in total? End your reply with a line of the form 'Answer: <integer>'.",
+      "gold": 909,
+      "outputs": {
+        "base_llama3b": {
+          "correct": true,
+          "invalid": false,
+          "pred": 909,
+          "raw": "To find the total number of items, we need to add the number of marbles, mugs, and loose marbles.\n\nNumber of marbles = 39 boxes * 16 marbles/box = 624 marbles\nNumber of mugs = 28 baskets * 10 mugs/basket = 280 mugs\nNumber of loose marbles = 5\n\nTotal number of items = 624 + 280 + 5 = 909\n\nAnswer: 909"
+        },
+        "sft_sc_llama3b": {
+          "correct": false,
+          "invalid": false,
+          "pred": 703,
+          "raw": "Answer: 703"
+        },
+        "dpo_sc_llama3b_lr1e4": {
+          "correct": false,
+          "invalid": false,
+          "pred": 627,
+          "raw": "Answer:\n\nAnswer: 627\n\n"
+        },
+        "dpo_sc_llama3b_lr2e5": {
+          "correct": false,
+          "invalid": false,
+          "pred": 831,
+          "raw": "Answer: 831"
+        },
+        "ln_dpo_sc_llama3b_lr2e5": {
+          "correct": false,
+          "invalid": false,
+          "pred": 833,
+          "raw": "Answer: 833"
+        },
+        "dpo_nll_sc_llama3b_lr2e5": {
+          "correct": false,
+          "invalid": false,
+          "pred": 761,
+          "raw": "Answer: 761"
+        }
+      }
+    },
+    "gsm8k_llama3b": {
+      "eval_idx": 0,
+      "task": "gsm8k",
+      "prompt": "Brian's basement was damp and musty, so he bought a dehumidifier to remove moisture out of the air.  The device has three speeds: low, medium, and high.   Brian tested the device's efficiency and he found that the low setting removes 1 liter of water out of the air per day, the medium setting removes twice as much water per day as the low setting, and the high setting removes twice as much water per day as the medium setting.  If Brian ran the dehumidifier for 3 days on the low setting, then an additional 3 days on the medium setting, and then an additional 5 days on the high setting, what is the total amount of water that the dehumidifier removed from the air in his basement, in liters?\nEnd your reply with a line of the form 'Answer: <integer>'.",
+      "gold": 29,
+      "outputs": {
+        "gsm8k_eval_base_llama3b": {
+          "strict_correct": true,
+          "drafted": true,
+          "gen_tokens": 129,
+          "raw": "To find the total amount of water removed, we need to calculate the amount removed at each setting and add them together.\n\nLow setting: 1 liter per day for 3 days = 1 * 3 = 3 liters\nMedium setting: 2 * 1 = 2 liters per day for 3 days = 2 * 3 = 6 liters\nHigh setting: 2 * 2 = 4 liters per day for 5 days = 4 * 5 = 20 liters\n\nTotal amount of water removed = 3 + 6 + 20 = 29 liters\n\nAnswer: 29"
+        },
+        "gsm8k_eval_dpo_sc_llama3b_lr1e4": {
+          "strict_correct": false,
+          "drafted": false,
+          "gen_tokens": 385,
+          "raw": "Answer:\n\nAnswer: \nAnswer: 63\n\nExplanation:\n\n- On the low setting, the dehumidifier removes 1 liter of water per day.\n- Brian ran it for 3 days on the low setting, so it removed 3 liters of water.\n- On the medium setting, the dehumidifier removes twice as much water as the low setting, which is 2 liters per day.\n- Brian ran it for 3 days on the medium setting, so it removed 3 * 2 = 6 liters of water.\n- On the high setting, the dehumidifier removes twice as much water as the medium setting, which is 4 liters per day.\n- Brian ran it for 5 days on the high setting, so it removed 5 * 4 = 20 liters of water.\n\nTotal amount of water removed = 3 (low setting) + 6 (medium setting) + 20 (high setting) "
+        },
+        "gsm8k_eval_dpo_sc_llama3b_lr2e5": {
+          "strict_correct": false,
+          "drafted": false,
+          "gen_tokens": 5,
+          "raw": "Answer: 48"
+        },
+        "gsm8k_eval_dpo_lc_llama3b_lr2e5": {
+          "strict_correct": false,
+          "drafted": true,
+          "gen_tokens": 178,
+          "raw": "To find the total amount of water removed, first calculate the amount removed per day for each setting. The low setting removes 1 liter of water per day. The medium setting removes twice as much, so 2 liters per day. The high setting removes twice as much as the medium setting, so 4 liters per day. The total amount removed is 1 + 2 + 4 = 7 liters per day. The total amount removed over 3 days on the low setting is 7 * 3 = 21 liters. The total amount removed over 3 days on the medium setting is 7 * 3 = 21 liters. The total amount removed over 5 days on the high setting is 7 * 5 = 35 liters. The total amount removed is 21 + 21 + 35 = 77 liters. Answer: 77"
+        },
+        "gsm8k_eval_indomain_dpo_sc_llama3b": {
+          "strict_correct": false,
+          "drafted": false,
+          "gen_tokens": 5,
+          "raw": "Answer: 48"
+        },
+        "gsm8k_eval_indomain_dpo_lc_llama3b": {
+          "strict_correct": true,
+          "drafted": true,
+          "gen_tokens": 131,
+          "raw": "The low setting removes 1 liter of water per day, so in 3 days it removes 3 liters.\nThe medium setting removes twice as much water as the low setting, so it removes 2*1=2 liters of water per day, so in 3 days it removes 3*2=6 liters.\nThe high setting removes twice as much water as the medium setting, so it removes 2*2=4 liters of water per day, so in 5 days it removes 5*4=20 liters.\nThe total amount of water removed is 3+6+20=29 liters.\nAnswer: 29"
+        }
+      }
+    }
+  },
+  "total_train_wall_seconds": 5829.5
+}

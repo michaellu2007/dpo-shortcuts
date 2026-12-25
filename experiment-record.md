@@ -8,7 +8,7 @@
 
 | Component | Configuration |
 |---|---|
-| Base models | `Qwen/Qwen3-0.6B`, `Qwen/Qwen3-1.7B`, `Qwen/Qwen3-4B` (explicit single-GPU `bf16` load) |
+| Base models | `Qwen/Qwen3-0.6B`, `Qwen/Qwen3-1.7B`, `Qwen/Qwen3-4B`, `unsloth/Llama-3.2-3B-Instruct` (explicit single-GPU `bf16` load) |
 | Chat template | `tokenizer.apply_chat_template(..., add_generation_prompt=True, enable_thinking=False)` everywhere |
 | LoRA config | `r=16`, `lora_alpha=32`, `lora_dropout=0.05`, target modules: `q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj` |
 | Optimizer & precision | `bf16`, AdamW, cosine LR schedule, 10% linear warmup, `max_length=512` (`768` on GSM8K), gradient checkpointing (DPO & 4B SFT) |
@@ -45,8 +45,9 @@
 | **v4 Arms & Audits** | 2026-12-13 | `run_v4.sh`, `finalize.sh` | 12 train + 12 eval + 9 judge (16-tok) | `0,1,2` / `0` | ~0.9 GPU-h | SFT-CS 0.968; regex fix +13 pts on 1.7B SC; untuned 1.7B 0.906 |
 | **v5 Decoupling & 4B** | 2026-12-20 | `run_v5.sh` | 6 LR + 3 SC $\beta$ + 3 4B DPO + 13 eval | `0` | ~1.8 GPU-h | Low LR cures format collapse & anchor loss; higher $\beta$ worsens displacement; 4B SC (`1e-4`) 0.672 (WP 0.00) |
 | **v1–v5 Subtotal** | | | **68 train, 77+ eval, 9 judge** | | **~5.3 GPU-h** | Within candidate #8's 8 GPU-h ceiling |
-| **v6 Rigor Extension** | 2026-12-25 | `run_v6.sh` (`train_dpo_v5.py`, `gsm8k_exp.py`, `run_judge_v6.py`) | 35 synthetic evals (incl. `LN-DPO`, `DPO+NLL`, 3-ep SFT, clean-tmpl, 3-seed `2e-5`, 1.7B `2e-5`, 4B `SFT-SC`/`s1`/`LN`/`NLL`) + 10 GSM8K evals + 12 dual-protocol Judge v6 passes | `0,1,2` (core 0.6B); `0,1` (4B `2e-5`); `0` (ablations, GSM8K, judge) | **~5.9 GPU-h** (`4.88` measured train + `~1.0` eval/judge) | `LN-DPO`/`DPO+NLL` cure displacement yet leave WordProb 0.00–0.02; 4B GSM8K zero-shot 0.890→0.205; clean 0.214; 1.7B/4B low-LR resist; Judge v6 overturns 16-tok artifact (`SFT-LC 0.708`, `SFT-CS 0.735`, `4B base 0.953`) |
-| **Grand Total** | | | **100+ trainings, 122+ evals, 21 judge passes** | | **~11.2 GPU-h** | Matches Report Appendix A |
+| **v6 Rigor Extension** | 2026-12-25 | `run_v6.sh` (`train_dpo_v5.py`, `gsm8k_exp.py`, `run_judge_v6.py`) | 35 synthetic trainings/evals (incl. `LN-DPO`, `DPO+NLL`, 3-ep SFT, clean-tmpl, 3-seed `2e-5`, 1.7B `2e-5`, 4B `SFT-SC`/`s1`/`LN`/`NLL`) + 5 GSM8K trainings (10 evals) + 12 dual-protocol Judge v6 passes | `0,1,2` (core 0.6B); `0,1` (4B `2e-5`); `0` (ablations, GSM8K, judge) | **~5.9 GPU-h** (`4.88` measured train + `~1.0` eval/judge) | `LN-DPO`/`DPO+NLL` cure displacement yet leave WordProb 0.00–0.02; 4B GSM8K zero-shot 0.890→0.205; clean 0.214; 1.7B/4B low-LR resist; Judge v6 overturns 16-tok artifact (`SFT-LC 0.708`, `SFT-CS 0.735`, `4B base 0.953`) |
+| **v6b Llama-3.2-3B** | 2026-12-25 | `run_v6.sh` (`LLAMA3B`) + `summarize_llama.py` | 6 synthetic trainings / 7 evals (`base`, `SFT-SC`, `DPO-SC 1e-4/2e-5`, `LN-DPO`, `DPO+NLL`, `DPO-LC`) + 2 GSM8K trainings / 6 evals (`base`, 3 xfer, 2 in-dom) | `0` | **~2.0 GPU-h** (`1.62` measured train + `~0.35` eval) | Cross-family replication: `SFT/DPO/LN/NLL` all drive WordProb to `0.00` (no low-LR resistance!); GSM8K `0.750→0.085` xfer / `0.070` in-dom vs `0.705` `LC` (`63.5-pt` gap) |
+| **Grand Total** | | | **110+ trainings, 135+ evals, 21 judge passes** | | **~13.2 GPU-h** | Matches Report Appendix A |
 
 ---
 
@@ -55,7 +56,7 @@
 Heavy model weights, LoRA adapters, raw JSONLs, and full generation dumps are gitignored (`data/`, `runs/`). All tables and figures in `report/report.pdf` regenerate purely offline on CPU via `python code/make_v6_assets.py` from `results/`:
 
 - `results/v4_tables.json`, `results/mediation.json`, `results/rescored_summary.json`, `results/token_stats.json`, `results/v5_summary.json`
-- `results/v6_summary.json`, `results/gsm8k_summary.json`, `results/judge_v6_summary.json`, `results/case_studies.json`, `results/wordprob_4b_diag.json`
+- `results/v6_summary.json`, `results/gsm8k_summary.json`, `results/judge_v6_summary.json`, `results/case_studies.json`, `results/wordprob_4b_diag.json`, `results/llama_summary.json`
 - Generated LaTeX tables: `report/generated/{main_v6_table,gsm8k_table,highlr_table,contrast_v6_table,judge_v6_table,v4numbers}.tex`
 - Generated vector/PNG figures: `report/figs/{fig_overview,fig_decoupling,fig_judge_v6,fig_mediation_v6}.{pdf,png}`
 

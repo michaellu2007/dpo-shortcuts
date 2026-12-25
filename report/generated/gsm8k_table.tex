@@ -17,5 +17,13 @@ DPO-SC 4B ($10^{-4}$) & \textbf{0.205} & 0.00 & --- & 0.205 & 6 \\
 \multicolumn{6}{l}{\emph{4B in-domain GSM8K (500 pairs, lr $2{\times}10^{-5}$)}} \\
 DPO-SC 4B & 0.900 & 1.00 & 0.900 & --- & 184 \\
 DPO-LC 4B & 0.870 & 1.00 & 0.870 & --- & 188 \\
+\midrule
+\multicolumn{6}{l}{\emph{Llama-3.2-3B-Instruct (transfer \& in-domain, $2{\times}10^{-5}$)}} \\
+Untuned Llama-3B & 0.750 & 1.00 & 0.750 & --- & 142 \\
+Xfer DPO-SC ($10^{-4}$) & \textbf{0.125} & 0.20 & 0.325 & 0.075 & 123 \\
+Xfer DPO-SC ($2{\times}10^{-5}$) & \textbf{0.085} & 0.00 & --- & 0.085 & 6 \\
+Xfer DPO-LC ($2{\times}10^{-5}$)$^\ast$ & 0.395 & 1.00 & 0.395 & --- & 109 \\
+In-dom DPO-SC ($2{\times}10^{-5}$) & \textbf{0.070} & 0.00 & --- & 0.070 & 6 \\
+In-dom DPO-LC ($2{\times}10^{-5}$) & 0.705 & 1.00 & 0.705 & --- & 132 \\
 \bottomrule
 \end{tabular}

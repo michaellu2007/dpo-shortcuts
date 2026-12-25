@@ -39,6 +39,8 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
     rows = [json.loads(l) for l in open(args.data)]
     data = [{
         "prompt": render_prompt(tokenizer, r["prompt"]),
