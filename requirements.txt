@@ -1,0 +1,15 @@
+# Core environment used across v1-v6b experiments (NVIDIA RTX 4090, 24 GB VRAM)
+# Python 3.10 / 3.11
+
+# Offline table & figure regeneration (CPU only, no GPU required)
+numpy>=1.24
+matplotlib>=3.7
+
+# GPU training, evaluation & dataset preparation
+torch==2.6.0+cu124
+transformers==5.17.0
+trl==1.15.0
+peft==0.21.2
+datasets>=2.18
+accelerate>=0.30
+safetensors>=0.4
