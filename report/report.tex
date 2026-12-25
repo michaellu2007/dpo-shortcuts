@@ -9,6 +9,7 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{array}
 \usepackage{xcolor}
 \usepackage{url}
@@ -20,6 +21,32 @@
 \newcommand{\scT}{\textsc{sc}}
 \newcommand{\lcT}{\textsc{lc}}
 \newcommand{\csT}{\textsc{cs}}
+\newcommand{\lnT}{\textsc{ln-dpo}}
+\newcommand{\nllT}{\textsc{dpo+nll}}
+
+\definecolor{boxbg}{HTML}{F6F8FA}
+\definecolor{boxframe}{HTML}{CBD5E1}
+\newcommand{\promptbox}[2]{%
+  \vspace{2pt}\noindent\fcolorbox{boxframe}{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \scriptsize\textbf{#1}\par\vspace{1pt}#2%
+    }%
+  }\vspace{2pt}%
+}
+
+\setlength{\textfloatsep}{7pt plus 1.5pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{7pt plus 1.5pt minus 1.5pt}
+\setlength{\floatsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+\makeatletter
+\g@addto@macro\normalsize{%
+  \setlength\abovedisplayskip{4pt}%
+  \setlength\belowdisplayskip{4pt}%
+  \setlength\abovedisplayshortskip{2pt}%
+  \setlength\belowdisplayshortskip{2pt}%
+}
+\makeatother
 
 \title{What Does Preference Tuning Delete?\\
 Feature Suppression, Working-Memory Boundaries, and Two Failure Regimes in DPO}
@@ -35,248 +62,296 @@ Feature Suppression, Working-Memory Boundaries, and Two Failure Regimes in DPO}
 \maketitle
 
 \begin{abstract}
-When pairwise preference data separates a chosen from a rejected answer, the two responses differ not only in correctness but also in surface properties---most famously length. Prior work asks how to stop Direct Preference Optimization (DPO) from \emph{learning} verbosity; we ask what preference tuning \emph{deletes} when the punished feature is load-bearing. Across six program-generated, machine-checkable tasks with mirror constructions (\scT{}: short-correct vs.\ long-wrong; \lcT{}: long-correct vs.\ short-wrong; chosen always correct), we decouple two distinct failure regimes across Qwen3-0.6B, 1.7B, and 4B. First, \textbf{optimization-driven likelihood displacement} ($r_{\text{chosen}}{<}0$) causes wholesale format collapse and SFT-anchor destruction at SFT-scale learning rates ($10^{-4}$): 0.6B \dpoT{}-\scT{} drops to $0.083$ (vs.\ $0.453$ untuned), textbook SFT-anchored DPO loses $56$--$61$ points, and raising $\beta$ ($0.05{\to}0.5$) worsens collapse monotonically ($0.236{\to}0.000$). Lowering LR $5$--$10\times$ ($2{\times}10^{-5}$, $10^{-5}$) eliminates format corruption ($51\%{\to}0\%$ invalid) and largely preserves SFT anchors ($0.692$--$0.867$). Second, \textbf{data-driven working-memory deletion} persists across LR, $\beta$, SFT anchoring, and a $6.7\times$ scale jump: erasing spontaneous drafting collapses WordProb to $0.00$--$0.01$ in every 0.6B \scT{} run (including $10^{-5}$: $0.283$ vs.\ $0.453$ untuned) and on \textbf{Qwen3-4B} at $10^{-4}$ ($0.939{\to}0.672$, $0\%$ invalid, WordProb $0.88{\to}0.00$); lowering 4B LR to $2{\times}10^{-5}$ lets WordProb alone retain drafts ($100\%{\to}0.95$ acc) while erasing drafts on the other five tasks still drops 2nd-max ($1.00{\to}0.43$) and Count ($0.98{\to}0.68$), leaving total accuracy at $0.836$ ($-10$ pts below baseline). Compressed-complete supervision (\sftT{}-\csT{}) retains $0.968$ accuracy at $36\%$ fewer tokens and internalizes word problems ($0.88$ acc at $7\%$ drafting); direction-balanced pairs (\dpoT{}-Mix) lift DPO to $0.633$. Finally, a judge audit reveals a $78\%$ base-model length prior plus $81$--$100\%$ format collapse under \lcT{}, and a verifier audit uncovers a 13-point regex bug on 1.7B \scT{}.
+When pairwise preference data separates a chosen from a rejected answer, the two responses differ not only in correctness but also in surface properties---most famously length. Prior work asks how to stop Direct Preference Optimization (DPO) from \emph{learning} verbosity; we ask what it \emph{deletes} when the punished feature is load-bearing. Across six verifiable synthetic tasks with mirror pairs (\scT{}: short-correct vs.\ long-wrong; \lcT{}: long-correct vs.\ short-wrong; chosen always correct), a hint-stripped clean-template control, and real \textbf{GSM8K} ($n{=}200$), we decouple two failure regimes on Qwen3-0.6B, 1.7B, and 4B. \textbf{Optimization-driven likelihood displacement} ($r_{\text{chosen}}{<}0$) causes format collapse and anchor destruction at lr $10^{-4}$, worsens monotonically with $\beta$ ($0.05{\to}0.5$: $0.236{\to}0.000$), and is cured ($0\%$ invalid) by lower LR ($2{\times}10^{-5}$, $10^{-5}$), length normalization (\lnT{}), or NLL regularization (\nllT{}, rescuing $10^{-4}$: $0.083{\to}0.736$). Yet \textbf{data-driven working-memory deletion} persists across all three: at $2{\times}10^{-5}$ on 0.6B, \lnT{}-\scT{} ($0.592{\pm}0.008$) and \nllT{}-\scT{} ($0.659{\pm}0.006$) still drive WordProb to $0.00$; on 4B, \lnT{}-\scT{} ($0.700$), \nllT{}-\scT{} ($0.767$), and \sftT{}-\scT{} ($0.797$) leave WordProb at $0.00$--$0.02$. On GSM8K, 0.6B opens a $47$-point mirror gap ($0.515$ vs.\ $0.045$), and synthetic-trained 4B \dpoT{}-\scT{} ($10^{-4}$) transfers zero-shot to cut GSM8K $0.890{\to}0.205$ ($0\%$ invalid, $6.4$ tokens), while low-LR 1.7B ($0.944$) and in-domain 4B ($0.900$) expose a \textbf{CoT-prior resistance boundary}. \sftT{}-\csT{} ($0.968$, $-36\%$ tokens) and \dpoT{}-Mix ($0.666$, WordProb $0.82$) mitigate deletion. Finally, a dual-protocol judge audit overturns our earlier $16$-token truncation artifact (\sftT{}-\lcT{} $0.708$, \sftT{}-\csT{} $0.735$, untuned 4B $0.769{\to}0.953$).
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-Direct Preference Optimization \citep[DPO;][]{rafailov2023dpo} tunes language models from pairwise comparisons rather than single demonstrations. Because realistic preference pairs differ along many dimensions simultaneously, surface cues such as length or formatting routinely correlate with the preference label. Prior studies show that RLHF win-rates largely track output length \citep{singhal2023long} and that unregularized DPO roughly doubles response length \citep{park2024disentangling}, motivating length-regularized objectives \citep{park2024disentangling,meng2024simpo}.
+Direct Preference Optimization \citep[DPO;][]{rafailov2023dpo} tunes language models from pairwise comparisons rather than single demonstrations. Because realistic preference pairs differ along multiple dimensions, surface cues such as length routinely correlate with the preference label. Prior studies show RLHF win-rates track output length \citep{singhal2023long} and unregularized DPO roughly doubles response length \citep{park2024disentangling}, motivating length-regularized and reference-free objectives \citep{park2024disentangling,meng2024simpo}.
 
-This paper flips the lens. Regularization asks how to stop DPO from \emph{learning} verbosity; we ask what happens to capabilities that rely on the feature being \emph{punished}---what the contrastive gradient \emph{deletes}. Under short-preference training (chosen = terse correct; rejected = verbose wrong), ``contains narrated reasoning steps'' separates the pair. A policy exploiting this discriminator stops narrating. If narration was load-bearing external working memory for a task, accuracy should collapse precisely where task depth exceeds what the model can compute in a single forward pass. This question directly informs post-training decisions: when pairwise preference data is safe to train on, which failures can be fixed by tuning hyperparameters or scaling up versus changing the data, and when small models can be trusted as judges.
-
-Across five experimental iterations (pilot $\to$ 2-task calibration $\to$ 6-task grid $\to$ 4 intervention arms $\to$ LR/$\beta$/4B decoupling audits) on Qwen3-0.6B, 1.7B, and 4B \citep{qwen3}, we make four contributions:
+This paper flips the lens. Regularization asks how to stop DPO from \emph{learning} verbosity; we ask what happens to capabilities that rely on the feature being \emph{punished}---what the contrastive gradient \emph{deletes}. Under short-preference training (chosen = terse correct; rejected = verbose wrong), ``contains narrated reasoning steps'' separates the pair. If narration is load-bearing external working memory, accuracy should collapse precisely where task depth exceeds single forward-pass capacity. Across six iterative rounds (v1--v6) spanning Qwen3-0.6B, 1.7B, and 4B \citep{qwen3}, we make four contributions:
 
 \begin{enumerate}
-\setlength{\itemsep}{1pt}
-\item \textbf{A working-memory deletion rule, confirmed up to 4B.} Isolated via answer-only \sftT{}-\scT{}, erasing spontaneous drafts collapses only word problems ($0.67{\to}0.01$) while improving the other five tasks---including second-max ($0.38{\to}0.81$, despite $80\%$ base drafting), which fits in forward-pass capacity (Section~\ref{sec:mediation}). At 4B parameters, format noise vanishes ($0\%$ invalid), exposing pure working-memory deletion under \dpoT{}-\scT{} ($0.939{\to}0.672$, WordProb $0.88{\to}0.00$, 2nd-max $1.00{\to}0.32$; Section~\ref{sec:decoupling}).
-\item \textbf{Decoupling optimization collapse from data-driven deletion.} Training-side implicit rewards show that catastrophic 0.6B runs at SFT-scale LR ($10^{-4}$) suffer severe likelihood displacement ($r_{\text{chosen}}{=}{-}1.2$ to ${-}5.0$), worsened monotonically by larger $\beta$ ($0.05{\to}0.5$). Lowering LR $5$--$10\times$ ($2{\times}10^{-5}$, $10^{-5}$) eliminates format corruption ($51\%{\to}0\%$ invalid) and largely preserves SFT anchors ($0.692$--$0.867$), yet leaves below-baseline \scT{} poisoning ($0.283$--$0.297$ vs.\ $0.453$) and total WordProb deletion ($0.00$) intact (Sections~\ref{sec:anchoring},~\ref{sec:decoupling}).
-\item \textbf{Constructive data-side fixes.} Compressed-complete \sftT{}-\csT{} matches \sftT{}-\lcT{} (\SftCSacc{} vs.\ \SftLCacc{}, $p{=}\CSvsLCp$) at $36\%$ fewer supervision tokens while letting 0.6B internalize word problems ($0.88$ acc at $7\%$ drafting; Section~\ref{sec:cs}). Direction-balanced \dpoT{}-Mix cancels length across pairs, stabilizes $r_{\text{chosen}}{\approx}0$, and lifts DPO to \MixAcc{} (Section~\ref{sec:mix}).
-\item \textbf{Asymmetric judge traps and verifier fragility.} Untuned 0.6B already prefers longer \emph{wrong} answers on $78\%$ of long-wrong pairs, while long-preference training yields $81$--$100\%$ unparseable verdicts (Section~\ref{sec:judge}). Auditing raw outputs caught a greedy-regex bug that masked $13$ points on 1.7B \scT{} (Section~\ref{sec:verifier}).
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+\item \textbf{Decoupling collapse from deletion.} Low LR ($2{\times}10^{-5}$, $10^{-5}$), \lnT{}, and \nllT{} \citep{pang2024rpo} all cure high-LR ($10^{-4}$) format collapse ($0\%$ invalid), yet \emph{none} protects WordProb ($0.00$--$0.03$ on 0.6B and 4B; Section~\ref{sec:decoupling}).
+\item \textbf{Boundaries, prior resistance, and clean control.} Answer-only \sftT{}-\scT{} preserves 2nd-max ($0.81$ at 0.6B, $0.90$ at 4B) while collapsing WordProb ($0.01$--$0.02$). At $2{\times}10^{-5}$, stronger models resist deletion (1.7B: $0.944$; 4B 2-seed: WordProb $0.94$ vs.\ 2nd-max $0.43$), broken by higher LR, \lnT{}, or \nllT{}. Hint-free clean templates replicate the drop ($0.214$ \scT{}, WordProb $0.00$; Section~\ref{sec:boundary}).
+\item \textbf{Real GSM8K validation.} On GSM8K \citep{cobbe2021gsm8k}, 0.6B opens a $47$-pt mirror gap ($0.515$ vs.\ $0.045$); synthetic-trained 4B \dpoT{}-\scT{} ($10^{-4}$) transfers zero-shot to erase GSM8K drafts ($0.890{\to}0.205$, $0\%$ invalid; Section~\ref{sec:gsm8k}).
+\item \textbf{Data fixes and self-corrected audits.} \sftT{}-\csT{} scores $0.968$ ($-36\%$ tokens); low-LR \dpoT{}-Mix hits $0.666$ ($0\%$ invalid, WordProb $0.82$). Audits fixed a $13$-pt regex bug (Section~\ref{sec:verifier}) and overturned the $16$-token LC-judge artifact (Section~\ref{sec:judge}).
 \end{enumerate}
 
-The study builds on course candidate \#8 (correctness vs.\ verbosity) and integrates candidate \#10 (concise-reasoning distillation via \sftT{}-\csT{}) and candidate \#14 (trusting a small LLM judge).
+The study builds on course candidate \#8 (correctness vs.\ verbosity) and integrates candidate \#10 (concise-reasoning distillation) and candidate \#14 (small-model judges).
 
 \section{Related Work}
 \label{sec:related}
 
 \paragraph{Length bias and DPO pathologies.}
-\citet{singhal2023long} link RLHF win-rates to length; \citet{dubois2024length} debias evaluation via length-controlled regression; \citet{park2024disentangling} and SimPO \citep{meng2024simpo} add length regularization or normalization. Mechanistically, \citet{razin2025likelihood} attribute DPO degradation to likelihood displacement, \citet{cho2025rethinking} implicate the rejected-response term, \citet{pal2024smaug} analyze chosen-probability drop, \citet{feng2024limitations} show DPO lowers rejected probability faster than it raises chosen probability, and \citet{lee2024mechanistic} show DPO bypasses rather than erases toxic features. To avoid off-policy preference drift and two-stage complexity, alternatives fold preference penalties directly into SFT \citep[ORPO;][]{hong2024orpo} or replace static off-policy supervision with dense token-level on-policy distillation \citep{thinkingmachines2025}. We contribute a constructive mirror design across six verifiable tasks and three scales ($0.6\text{B}\to 4\text{B}$), decoupling LR-driven displacement from scale-invariant capability deletion.
+\citet{singhal2023long} link RLHF win-rates to length; \citet{dubois2024length} debias evaluation via length-controlled regression; \citet{park2024disentangling} and SimPO \citep{meng2024simpo} add length regularization or normalization. Mechanistically, \citet{razin2025likelihood} diagnose likelihood displacement, \citet{cho2025rethinking} implicate the rejected-response term, \citet{pal2024smaug} analyze chosen-probability drop, \citet{feng2024limitations} show DPO suppresses rejected probability faster than it raises chosen probability, and \citet{lee2024mechanistic} show DPO bypasses rather than erases toxic features. Practical remedies include adding an NLL term on chosen responses \citep[RPO;][]{pang2024rpo}, folding preference penalties into SFT \citep[ORPO;][]{hong2024orpo}, or dense on-policy distillation \citep{thinkingmachines2025}. We evaluate length-normalized DPO and DPO+NLL head-to-head against mirror data that punishes load-bearing reasoning.
 
 \paragraph{Reasoning, conciseness, and LLM judges.}
-\citet{wei2022cot} established the CoT--scale link, while \citet{lobo2025impact} show fine-tuning can degrade CoT faithfulness and accuracy. Preference optimization over reasoning traces, such as CPO \citep{zhang2024cpo} and PORT \citep{lahlou2025port}, improves reasoning when pairs contrast valid against flawed steps. Rationale distillation transfers step-by-step supervision into small models \citep{hsieh2023distilling}, while recent work pursues concise reasoning via prompting \citep{nayab2024concise} or RL \citep{fatemi2025concise}. Judge verbosity bias \citep{zheng2023judging} and self-preference \citep{panickssery2024self} are well documented; we test whether preference training causally installs judge bias at 0.6B scale.
+\citet{wei2022cot} established the CoT--scale link; \citet{lobo2025impact} show fine-tuning can degrade CoT faithfulness and accuracy. Preference optimization over reasoning traces \citep[CPO, PORT;][]{zhang2024cpo,lahlou2025port} improves reasoning when pairs contrast valid against flawed steps. Rationale distillation transfers step-by-step traces into small models \citep{hsieh2023distilling}, while concise reasoning is pursued via prompting \citep{nayab2024concise} or RL \citep{fatemi2025concise}. Judge verbosity bias \citep{zheng2023judging} and self-preference \citep{panickssery2024self} are well known; we test both preference-training transfer and evaluation-budget truncation artifacts.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.87\linewidth]{figs/fig_overview.pdf}
+\caption{\textbf{Overview.} (a) Mirror pairs always set chosen = correct, isolating optimization-driven displacement (cured by low LR, \lnT{}, \nllT{}) from data-driven working-memory deletion (persisting across regularizers; mitigated by \sftT{}-\csT{}, \dpoT{}-Mix, or strong CoT priors). (b) Verbatim Qwen3-4B outputs on GSM8K \#0 and WordProb \#9 showing zero-invalid draft deletion.}
+\label{fig:overview}
+\end{figure*}
 
 \section{Experimental Design}
 \label{sec:setup}
 
-\subsection{Tasks and Mirror Preference Construction}
-Six seeded, deduplicated generators produce unique, machine-checkable tasks calibrated toward a 30--70\% untuned Qwen3-0.6B band (five land inside; extraction sits at $0.25$ as a degradation probe): two-step single-digit arithmetic (\textbf{Arith}, integer EM), five-field memo-to-JSON extraction with one planted distractor per field (\textbf{Extract}, field EM), comparison chains (\textbf{Order}, name EM), threshold counting with a boundary row (\textbf{Count}, integer EM), second-largest search (\textbf{2nd-max}, integer EM), and two-product word problems with loose extras (\textbf{WordProb}, integer EM). Wrong answers model single plausible slips (template caveats audited in Section~\ref{sec:limitations}).
+\subsection{Tasks, Clean-Template Control, and GSM8K}
+Six seeded, deduplicated generators produce machine-checkable tasks calibrated toward a $30$--$70\%$ untuned 0.6B band (five land inside; extraction is $0.25$): two-step single-digit arithmetic (\textbf{Arith}), five-field memo-to-JSON extraction with one distractor per field (\textbf{Extract}), comparison chains (\textbf{Order}), threshold counting with a boundary row (\textbf{Count}), second-largest search (\textbf{2nd-max}), and two-product word problems with extras (\textbf{WordProb}). Every prompt yields both polarities with \textbf{chosen always correct}: \textbf{\scT{}} (short-correct vs.\ long-wrong) and \textbf{\lcT{}} (long-correct vs.\ short-wrong). Training uses $600$ pairs/condition ($100$/task, seed $17$); evaluation uses $360$ held-out prompts ($60$/task, seed $1017$, zero overlap), greedy decoding (max $200$ tokens), \texttt{enable\_thinking=False}.
 
-Every prompt yields short and long responses for both polarities. Two mirror conditions keep the \textbf{chosen answer always correct}: \textbf{\scT{}} (short-correct vs.\ verbose-wrong; discriminates on ``narration present / longer'') and \textbf{\lcT{}} (narrated-correct vs.\ terse-wrong; discriminates on ``narration absent / shorter''). Training uses 600 pairs/condition (100/task, seed 17); evaluation uses 360 held-out prompts (60/task, seed 1017, zero overlap), greedy decoding (max 200 tokens), thinking mode disabled (\texttt{enable\_thinking=False}), and identical prompts across models.
+To test whether synthetic template imperfections (parenthetical hints in \texttt{long\_wrong} on Count/2nd-max/WordProb, bottom-end Order contradiction, numeric Extract \texttt{short\_wrong}; Section~\ref{sec:limitations}) drove deletion, we build a \textbf{clean-template control} stripping every hint, aligning bottom-end Order chains, and using memo-distractor JSON on Extract ($393$ pairs modified; Appendix~\ref{app:prompts}).
 
-\subsection{Training Matrix, Interventions, and Audits}
-\label{sec:v4design}
-All runs train LoRA ($r{=}16$, $\alpha{=}32$, dropout $0.05$ on attention and MLP layers) in bf16 with cosine schedule and effective batch size 16 (micro-batch $2{\times}8$ for 0.6B/1.7B; $1{\times}16$ for 4B). The main grid (v3) uses lr $10^{-4}$, $\beta{=}0.1$, 3 epochs for DPO and 6 epochs (completion-only loss) for same-data SFT controls (matching sequence-level passes over pair sides, while SFT takes twice the optimizer steps and DPO additionally reads rejected tokens), with 3 seeds at 0.6B (including 10\% label flips) and 1 seed/condition on Qwen3-1.7B plus untuned controls.
+For external validity on a real benchmark, we sample $500$ training pairs and $200$ test problems from \textbf{GSM8K} \citep{cobbe2021gsm8k}, stripping \texttt{<<...>>} annotations, replacing \texttt{\#\#\#\#} with \texttt{Answer:}, and constructing hint-free \texttt{long\_wrong} and \texttt{short\_wrong} by perturbing the final step/total to a plausible nearby integer (greedy decoding, max $384$ tokens; reporting strict EM requiring \texttt{Answer:}, lenient last-integer fallback, and truncation rate).
 
-Four v4 arms probe the mechanism:
-(i)~\textbf{SFT-anchored \dpoT{}} merges the seed-0 SFT adapter into the base weights so $\pi_{\text{ref}}{=}\pi_{\text{SFT}}$ (3 seeds/polarity);
-(ii)~\textbf{\sftT{}-\csT{}} programmatically compresses every \lcT{} trace to keep all reasoning steps without filler (600/600 scorer-verified; 1-epoch completion tokens: \SftSCtokens{} \scT{}, \SftCStokens{} \csT{}, \SftLCtokens{} \lcT{}; 3 seeds);
-(iii)~\textbf{\dpoT{}-Mix} balances length polarity across the 600 prompts (286 \scT{} / 314 \lcT{}, seed 2026, chosen always correct; 3 seeds);
-(iv)~\textbf{Judge audit} queries each seed-0 model on 720 held-out pairs in both A/B orders ($1{,}440$ queries, 16-token budget) for a one-letter verdict (\texttt{A}/\texttt{B}).
+\subsection{Objectives and Training Matrix}
+\label{sec:objectives}
+Let $r_\theta(x,y) = \beta \log \frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)}$ be the implicit reward relative to frozen $\pi_{\text{ref}}$ for pair $(x, y_w, y_l)$. We compare three preference objectives implemented via TRL \texttt{1.15.0}:
+\begin{align}
+\mathcal{L}_{\text{DPO}} &= -\mathbb{E}\!\left[\log \sigma\!\big(r_\theta(x,y_w) - r_\theta(x,y_l)\big)\right], \label{eq:dpo} \\
+\mathcal{L}_{\text{LN}} &= -\mathbb{E}\!\left[\log \sigma\!\left(\tfrac{r_\theta(x,y_w)}{|y_w|} - \tfrac{r_\theta(x,y_l)}{|y_l|}\right)\right], \label{eq:lndpo} \\
+\mathcal{L}_{\text{NLL}} &= \mathcal{L}_{\text{DPO}} - \lambda\,\mathbb{E}\!\left[\tfrac{1}{|y_w|}\log \pi_\theta(y_w\mid x)\right]. \label{eq:dponll}
+\end{align}
+Eq.~\eqref{eq:dpo} is standard DPO ($\beta{=}0.1$; sweep $\{0.05,0.3,0.5\}$); Eq.~\eqref{eq:lndpo} is length-normalized DPO (\texttt{sigmoid\_norm}, $\beta{=}2.0$ to match per-token scale \citep{meng2024simpo}); Eq.~\eqref{eq:dponll} adds a chosen-response NLL anchor (\texttt{loss\_type=["sigmoid","sft"]}, $\lambda{=}1.0$, $\beta{=}0.1$; cf.\ \citet{pang2024rpo}).
 
-Finally, a targeted \textbf{v5 decoupling audit} (seed 0, Table~\ref{tab:v5}) tests: (a)~5--10$\times$ lower DPO learning rates ($2{\times}10^{-5}$, $10^{-5}$) on both from-base and SFT-anchored 0.6B models; (b)~an \scT{} $\beta$-sweep ($\beta{\in}\{0.05,0.3,0.5\}$ at lr $10^{-4}$); and (c)~explicit bf16-loaded \textbf{Qwen3-4B} (untuned baseline + \dpoT{}-\scT{} at $10^{-4}$ and $2{\times}10^{-5}$ + \dpoT{}-\lcT{}), resolving our earlier 4B meta-tensor offload blocker.
+All runs train LoRA ($r{=}16$, $\alpha{=}32$, dropout $0.05$, attention+MLP) in \texttt{bf16} with cosine schedule, $10\%$ warmup, and effective batch size $16$ ($2{\times}8$ for 0.6B/1.7B; $1{\times}16$ for 4B; \texttt{max\_length} $512$, or $768$ on GSM8K). DPO trains $3$ epochs. Same-data SFT controls (completion-only loss, lr $10^{-4}$) run at both \textbf{6 epochs} (matching pair-side passes) and \textbf{3 epochs} (matching optimizer steps). Anchored DPO merges seed-0 SFT into base weights ($\pi_{\text{ref}}{=}\pi_{\text{SFT}}$). \sftT{}-\csT{} compresses each \lcT{} trace to retain all steps without filler ($600/600$ scorer-verified; \SftCStokens{} vs.\ \SftLCtokens{} unique 1-epoch completion tokens, $-35.7\%$). \dpoT{}-Mix balances length polarity ($286$ \scT{} / $314$ \lcT{}, seed $2026$). Our v6 core runs \textbf{3 seeds} at normal DPO lr $2{\times}10^{-5}$ (plus 2 seeds on 4B \dpoT{}-\scT{} $2{\times}10^{-5}$, and 1 seed on clean-template, 1.7B, and additional 4B arms).
 
-\subsection{Verifier Audit and Post-Hoc Rescoring}
+\subsection{Verifier Audit and Dual-Protocol Judge}
 \label{sec:verifier}
-Inspecting raw outputs uncovered a scoring bug: \texttt{re.findall} with a greedy \texttt{DOTALL} group matched from the \emph{first} \texttt{Answer:} line rather than the \emph{last}, so DPO-induced template echoes (\emph{``Answer: <integer>''}) caused valid solutions to be mis-scored. Switching to \texttt{rfind("Answer:")} changed 7 of 21 saved v3 evaluations (all v4/v5 runs used the fixed parser), moving \dpoT{}-\scT{} 1.7B from $0.367 \to 0.500$ (48/50 corrected items were drafted WordProb echoes; Appendix~\ref{app:failures}). All results here are post-audit.
+Raw-output inspection uncovered a greedy \texttt{DOTALL} regex bug in \texttt{parse\_answer}: it matched the \emph{first} \texttt{Answer:} line rather than the \emph{last}, penalizing echoed templates (\emph{``Answer: <integer>''}). Switching to \texttt{rfind("Answer:")} updated $7/21$ archived v3 evaluations (moving 1.7B \dpoT{}-\scT{} from $0.367{\to}0.500$; $48/50$ fixes were drafted WordProb echoes). All numbers here use the fixed parser.
+
+To eliminate our v4 judge's $16$-token truncation and \texttt{\textbackslash b([AB])\textbackslash b} article-``A'' bugs, \textbf{Judge v6} tests $12$ models under two protocols on held-out pairs in both A/B orders: (A)~\textbf{logit forced-choice} ($1{,}440$ queries, next-token log-prob over $\{\text{``A''},\text{`` A''}\}$ vs.\ $\{\text{``B''},\text{`` B''}\}$, $0\%$ invalid); and (B)~\textbf{200-token free-form} ($720$ stratified queries, parsed strictly after \texttt{rfind("Verdict:")}, raw outputs saved).
 
 \begin{table*}[t]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4.2pt}
-\input{generated/family_table.tex}
-\caption{Post-audit held-out accuracy across 360 instances (60/task; 3-seed mean $\pm$ sd where replicated; main v3/v4 grid at lr $10^{-4}$, $\beta{=}0.1$). \textbf{Tok.}: mean generated tokens. \textbf{No-ans.}: fraction where \texttt{score\_prediction} returns \texttt{correct=None} (missing \texttt{Answer:} or unparseable JSON on Extract); under the stricter \texttt{invalid} flag (which also catches unparseable integer payloads such as template echoes), \dpoT{}-\scT{} 0.6B reaches 51\% invalid (67\% echo the template). Full v5 LR, $\beta$, and 4B runs appear in Table~\ref{tab:v5}.}
-\label{tab:family}
+\scriptsize
+\renewcommand{\arraystretch}{0.91}
+\setlength{\tabcolsep}{3.4pt}
+\resizebox{0.96\textwidth}{!}{\input{generated/main_v6_table.tex}}
+\caption{Main post-audit results ($360$ items; 3-seed mean$\pm$sd unless 1s/2s). \textbf{Inv.}: strict invalid. \textbf{Dr.}: $>40$ chars before final \texttt{Answer:}. \textbf{Tok.}: mean gen.\ tokens. Bold marks WordProb collapse ($0.00$--$0.02$). High-LR grid: Table~\ref{tab:highlr}.}
+\label{tab:main}
 \end{table*}
 
 \section{Results}
 \label{sec:results}
 
-\subsection{The Deletion Signature (Main Grid)}
-\label{sec:signature}
+Table~\ref{tab:main} presents our main low-LR 3-seed core, algorithm baselines, clean-template control, and scale ladder; Appendix~\ref{app:details} reports the full high-LR collapse grid (Table~\ref{tab:highlr}) and $17$ paired-bootstrap contrasts (Table~\ref{tab:contrast}).
 
-Table~\ref{tab:family} and Figure~\ref{fig:families} present the v3/v4 grid; all 15 paired-bootstrap contrasts appear in Appendix~\ref{app:contrasts} (Table~\ref{tab:contrast}). At the shared lr $10^{-4}$:
-\textbf{(1)~\dpoT{}-\scT{} poisons below baseline:} accuracy falls to \DpoSCacc{} vs.\ \BaseAcc{} untuned ($\Delta = \DpoSCvsBase$, $p<0.001$; seeds $0.031/0.069/0.150$), with 51\% invalid outputs and 67\% echoing the template; direct-answered Arith ($0.48{\to}0.00$) and Order ($0.52{\to}0.03$) fall alongside drafted tasks.
-\textbf{(2)~\dpoT{}-\lcT{} redistributes without net gain:} gains on Arith ($+51$ pts) and WordProb ($+17$ pts) are offset by losses on Count ($-33$) and Extract ($-15$; $\ge 60\%$ of invalid outputs are repetition loops), yielding $\Delta = \DpoLCvsBase$ ($p{=}0.775$) while \sftT{}-\lcT{} reaches \SftLCacc{}.
-\textbf{(3)~SFT beats DPO by $+0.512$ to $+0.665$} ($p<0.001$) on identical preferred answers (bounding the combined contrastive-term and step-count effect). Flipping 10\% of pair labels moves polarities oppositely---\dpoT{}-\scT{} \emph{rises} ($0.083{\to}0.263$) while \dpoT{}-\lcT{} \emph{falls} ($0.462{\to}0.389$)---confirming DPO tracks whichever surface direction dominates the pairs.
+\subsection{Decoupling Optimization Collapse from Data-Driven Deletion}
+\label{sec:decoupling}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.90\linewidth]{figs/fig_families.pdf}
-\caption{Total held-out accuracy at 0.6B (lr $10^{-4}$, rescored, seed mean $\pm$ sd). Red: DPO from base; green: direction-balanced Mix; purple: SFT-anchored DPO.}
-\label{fig:families}
-\end{figure}
+\paragraph{Regime 1: Optimization-driven displacement ($r_c{<}0$).}
+At SFT-scale lr $10^{-4}$ (Table~\ref{tab:highlr}), every collapsing 0.6B run exhibits $1.00$ training reward accuracy with \emph{negative} chosen reward: from-base \dpoT{}-\scT{} falls to $0.083{\pm}0.050$ ($51\%$ strict invalid, $r_c{\in}[-4.71,-3.34]$), anchored \dpoT{}-\scT{} to $0.186$ ($r_c{\in}[-1.66,-1.19]$), and anchored \dpoT{}-\lcT{} to $0.369$ ($r_c{\in}[-5.03,-2.65]$), matching likelihood displacement \citep{razin2025likelihood,pal2024smaug}. Raising $\beta$ at fixed lr $10^{-4}$ worsens collapse monotonically (Figure~\ref{fig:decoupling}a): $\beta{=}0.05{\to}0.1{\to}0.3{\to}0.5$ drives $r_c$ from $-0.77{\to}-4.04{\to}-21.51{\to}-33.13$ and accuracy from $0.236{\to}0.083{\to}0.000{\to}0.000$ ($100\%$ invalid).
 
-\subsection{Mediation: The Working-Memory Boundary}
-\label{sec:mediation}
+Three distinct optimization remedies completely cure format collapse ($0\%$ invalid): (i)~lowering LR $5$--$10\times$ ($2{\times}10^{-5}$, $10^{-5}$) restores anchored \dpoT{}-\scT{} to $0.689{\pm}0.002$ ($0.739$ at $10^{-5}$), anchored \dpoT{}-\lcT{} to $0.853{\pm}0.016$ (still losing Order $1.00{\to}0.34$), and lifts from-base \dpoT{}-\lcT{} from $0.462{\to}0.686{\pm}0.010$ ($+0.233$ vs.\ untuned, $p{<}0.001$); (ii)~\lnT{}-\scT{} ($2{\times}10^{-5}$, $\beta{=}2.0$) lifts 0.6B \scT{} from $0.302{\to}0.592{\pm}0.008$ ($+0.290$, $p{<}0.001$, $r_c{=}+7.69$); and (iii)~\nllT{}-\scT{} ($2{\times}10^{-5}$, $\lambda{=}1.0$) lifts 0.6B \scT{} to $0.659{\pm}0.006$ ($+0.357$, $p{<}0.001$) and even \emph{rescues high-LR $10^{-4}$ collapse} from $0.083{\to}0.736$ (anchored: $0.186{\to}0.756$, $r_c{\approx}0$). Notably, \lnT{} severely destabilizes \lcT{} ($0.136$, $61\%$ invalid, $187$ tokens, $r_c{=}-77.32$), whereas \nllT{}-\lcT{} excels ($0.928$, $0\%$ invalid).
 
-To isolate feature deletion from DPO's format corruption, we read the task-level prediction off \sftT{}-\scT{} (same chosen answers, no contrastive term). Operationalizing drafting as $>40$ chars before the final \texttt{Answer:}, untuned 0.6B drafts on $100\%$ of WordProb, $80\%$ of 2nd-max, $12\%$ of Count, and $0\%$ of Arith, Extract, and Order (Figure~\ref{fig:mediation}, left). Under \sftT{}-\scT{}, drafting drops to $0\%$ everywhere, yet \textbf{only WordProb collapses} ($0.67{\to}0.01$); every other task improves, including \textbf{2nd-max} ($0.38{\to}0.81$; Spearman $\rho{=}\SpearmanSC$, $p{=}0.17$ at $n{=}6$, descriptive). Scanning a short list fits inside 0.6B's forward-pass capacity once formatting stabilizes, whereas computing $g{\cdot}k{+}p{\cdot}q{+}m$ exceeds it. Thus \emph{erasing a surface behavior collapses task $T$ precisely when $T$ exceeds the model's internal forward-pass capacity without that behavior}. At lr $10^{-4}$, \dpoT{}-\scT{} erases drafting identically ($0\%$) but spreads damage non-selectively across five tasks ($\rho{=}\SpearmanDpoSC$; Figure~\ref{fig:mediation}, right).
+\paragraph{Regime 2: Persistent working-memory deletion.}
+Despite curing format collapse, \emph{none} of these optimization remedies saves load-bearing WordProb (Figure~\ref{fig:decoupling}b). On 0.6B, \dpoT{}-\scT{} ($2{\times}10^{-5}$: $0.302{\pm}0.038$; $10^{-5}$: $0.283$), anchored \dpoT{}-\scT{} ($0.689$), \lnT{}-\scT{} ($0.592$), \nllT{}-\scT{} ($0.659$), and even rescued high-LR \nllT{}-\scT{} ($0.736$) all collapse WordProb to \textbf{0.00--0.03} ($0\%$ drafting). On Qwen3-4B ($2{\times}10^{-5}$), both \lnT{}-\scT{} ($0.700$, $r_c{=}+58.96$) and \nllT{}-\scT{} ($0.767$, $r_c{=}+3.19$) erase every draft and drive WordProb to \textbf{0.02} and \textbf{0.00}. Fair \textbf{3-epoch SFT} confirms step count is not the culprit: \sftT{}-\scT{} (3 ep) reaches $0.714{\pm}0.012$ (vs.\ $0.748{\pm}0.005$ at 6 ep, $-0.034$) and \sftT{}-\lcT{} (3 ep) reaches $0.963{\pm}0.009$ (vs.\ $0.974{\pm}0.001$ at 6 ep, $-0.011$), still outperforming low-LR \dpoT{} by $+0.412$ (\scT{}) and $+0.277$ (\lcT{}, $p{<}0.001$).
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.79\linewidth]{figs/fig_mediation.pdf}
-\caption{Left: untuned 0.6B drafting rate ($>40$ chars before \texttt{Answer:}). Middle: \sftT{}-\scT{} damage (untuned $-$ \sftT{}-\scT{}), strictly selective to WordProb. Right: \dpoT{}-\scT{} damage (lr $10^{-4}$)---drafting is erased identically, while format corruption spreads damage across five of six tasks ($\rho{=}\SpearmanDpoSC$ vs.\ $\SpearmanSC$).}
-\label{fig:mediation}
+\includegraphics[width=0.85\linewidth]{figs/fig_decoupling.pdf}
+\caption{\textbf{Decoupling evidence.} (a) 0.6B \scT{}: raising $\beta$ at $10^{-4}$ drives $r_c$ negative and acc to $0.00$; low LR and \nllT{} ($10^{-4}$) restore $0\%$ invalid. (b) Yet \lnT{}, \nllT{}, and \sftT{}-\scT{} leave WordProb at $0.00$--$0.02$ on 0.6B and 4B (unlike \dpoT{}-Mix, \sftT{}-\csT{}). (c) GSM8K ($n{=}200$) with draft rates $d$: 47-pt gap at 0.6B; zero-shot 4B drop ($0.890{\to}0.205$).}
+\label{fig:decoupling}
 \end{figure*}
 
-\subsection{Decoupling Optimization Collapse from Feature Deletion (LR, \texorpdfstring{$\beta$}{beta}, Rewards, and 4B)}
-\label{sec:decoupling}
+\subsection{Working-Memory Boundaries, CoT-Prior Resistance, and Clean-Template Check}
+\label{sec:boundary}
 
-A natural objection is that lr $10^{-4}$---standard for SFT---is too aggressive for DPO. Our v5 audit and training-side implicit rewards (Table~\ref{tab:v5}) cleanly separate two mechanisms:
+Answer-only \sftT{}-\scT{} exposes the exact working-memory boundary at both $0.6\text{B}$ and $4\text{B}$ (Appendix Figure~\ref{fig:mediation}). At 0.6B, erasing drafts ($0\%$) improves five tasks---including 2nd-max ($0.38{\to}0.81$ at 6 ep; $0.73$ at 3 ep)---and collapses \emph{only} WordProb ($0.67{\to}0.00$--$0.01$; descriptive Spearman $\rho{=}\SpearmanSC$, $p{=}0.17$ at $n{=}6$). At 4B (\sftT{}-\scT{} 3 ep, $0.797$), the identical rule holds: 4B absorbs 2nd-max ($0.90$), Count ($0.87$), and Arith/Extract/Order ($1.00$), while WordProb collapses from $0.88{\to}$\textbf{0.02}.
 
-\paragraph{(1) Format destruction is optimization-driven likelihood displacement.}
-Every collapsing lr $10^{-4}$ run achieves $1.00$ training reward accuracy with \textbf{negative chosen rewards} ($r_{\text{chosen}}$: $-4.71$ to $-3.34$ for 0.6B \dpoT{}-\scT{}, $-1.66$ to $-1.19$ for anchored \scT{}, $-5.03$ to $-2.65$ for anchored \lcT{}; $r_{\text{rejected}}{=}{-}17$ to ${-}65$), directly exhibiting likelihood displacement \citep{razin2025likelihood,pal2024smaug}. Raising $\beta$ at fixed lr $10^{-4}$ does \emph{not} regularize collapse---because $\beta$ scales DPO's gradient magnitude, increasing $\beta$ from $0.05 \to 0.1 \to 0.3 \to 0.5$ monotonically worsens displacement ($r_{\text{chosen}}: -0.77 \to -4.04 \to -21.51 \to -33.13$) and drives accuracy from $0.236 \to 0.083 \to 0.000 \to 0.000$ ($100\%$ invalid). Conversely, lowering LR $5$--$10\times$ ($2{\times}10^{-5}$, $10^{-5}$) \textbf{cures format collapse completely} ($51\%{\to}0\%$ invalid), brings $r_{\text{chosen}}$ back near $0$, lifts from-base \dpoT{}-\lcT{} to $0.672$ ($+22$ pts over untuned), and saves SFT anchors (Section~\ref{sec:anchoring}).
-
-\paragraph{(2) Working-memory deletion is invariant across LR, $\beta$, and 4B scale.}
-Even at $10\times$ lower LR ($10^{-5}$, $0\%$ invalid), from-base 0.6B \dpoT{}-\scT{} still lands $17$ points \emph{below} untuned baseline ($0.283$ vs.\ $0.453$; $0.297$ at $2{\times}10^{-5}$) with drafting at $0.00$ and \textbf{WordProb at $0.00$}. Completing the $0.6\text{B}\to 1.7\text{B}\to 4\text{B}$ scale ladder with untuned baselines confirms this cleanly (Table~\ref{tab:v5}):
+Comparing $1.7\text{B}$ and $4\text{B}$ at lr $2{\times}10^{-5}$ reveals a nuanced \textbf{CoT-prior resistance boundary}:
 \begin{itemize}
 \setlength{\itemsep}{1pt}
-\item \textbf{1.7B} (untuned \BaseSeventeenBAcc{}): both DPO polarities fall below baseline (\dpoT{}-\lcT{} $0.800$, $-0.11$; \dpoT{}-\scT{} $0.500$, $-0.41$, relative loss $45\%$ vs.\ $82\%$ at 0.6B, Extract $1.00{\to}0.27$, $73\%$ invalid).
-\item \textbf{4.0B} (untuned $0.939$, $100\%$ drafting): \dpoT{}-\lcT{} reaches baseline parity ($0.942$, $r_{\text{chosen}}=+13.01$, $2\%$ invalid). Under \dpoT{}-\scT{} ($10^{-4}$), \textbf{format corruption vanishes} ($0\%$ invalid; Arith $1.00$, Extract $1.00$, Order $0.95$, $r_{\text{chosen}}=+0.74$), yet drafting collapses ($93.4{\to}13.2$ tokens, $0.00$ draft), wiping out \textbf{WordProb ($0.88{\to}0.00$)} and slashing 2nd-max ($1.00{\to}0.32$; total $0.672$, $-27$ pts). Lowering 4B LR to $2{\times}10^{-5}$ yields a direct intra-model mediation check: WordProb alone resists erasure ($1.00$ draft $\to 0.95$ acc, $+95$ pts), while the other five tasks still lose drafts ($0.00$), dropping 2nd-max ($1.00{\to}0.43$) and Count ($0.98{\to}0.68$) for a $10$-point net loss ($0.836$, $0\%$ invalid, $r_{\text{chosen}}=+2.20$).
+\item \textbf{1.7B} (untuned $0.906$): at $10^{-4}$, \dpoT{}-\scT{} collapses to $0.500$ ($13\%$ no-ans., Extract $0.27$). At $2{\times}10^{-5}$, it retains $84\%$ drafting ($93.5$ tokens, $r_c{=}+0.88$) and \emph{beats} baseline ($0.944$, WordProb $0.88$, 2nd-max $0.90$), whereas \dpoT{}-\lcT{} drops to $0.858$ (Count $0.43$).
+\item \textbf{4B} (untuned $0.939$, $100\%$ draft): at $10^{-4}$, \dpoT{}-\scT{} wipes all drafts ($0\%$, $13.2$ tok, $0\%$ inv., $r_c{=}+0.74$), destroying WordProb ($0.00$) and 2nd-max ($0.32$; total $0.672$). At $2{\times}10^{-5}$ (\textbf{replicated across 2 seeds}: $0.836$ and $0.839$, mean $0.838{\pm}0.001$, $-0.101$ vs.\ base, $p{<}0.001$), WordProb \emph{alone} resists draft erasure ($100\%$ draft $\to 0.95/0.93$ acc), while the other five tasks lose drafts ($0\%$), dropping 2nd-max ($1.00{\to}0.43$) and Count ($0.98{\to}0.68$). Stronger optimization pressure ($10^{-4}$, \lnT{}, \nllT{}) immediately breaks this resistance (WordProb $0.00$--$0.02$).
 \end{itemize}
 
-\subsection{Intervention 1: SFT-Anchored DPO}
-\label{sec:anchoring}
-At the uniform lr $10^{-4}$, textbook SFT-anchored DPO ($\pi_{\text{ref}}{=}\pi_{\text{SFT}}$) destroys its own anchor: anchored \dpoT{}-\scT{} drops to \FromSFTSCacc{} ($\Delta = \FromSFTSCvsSFTdelta$ vs.\ \SftSCacc{}, $p$\,\FromSFTSCvsSFTp) and anchored \dpoT{}-\lcT{} drops to \FromSFTLCacc{} ($\Delta = \FromSFTLCvsSFTdelta$ vs.\ \SftLCacc{}, $p$\,\FromSFTLCvsSFTp; seeds $0.308/0.328/0.469$). Our v5 LR sweep shows \emph{why}: anchor collapse at $10^{-4}$ was driven by negative $r_{\text{chosen}}$ ($-1.2$ to $-5.0$). At lr $2{\times}10^{-5}$ / $10^{-5}$, anchored \dpoT{}-\scT{} preserves its \sftT{}-\scT{} anchor ($0.692$ / $0.739$ vs.\ $0.748$, $0\%$ invalid, $r_{\text{chosen}}{\approx}0$) and anchored \dpoT{}-\lcT{} recovers to $0.867$ (still $10.7$ pts below \sftT{}-\lcT{}, losing Order $1.00{\to}0.40$). Crucially, anchored \dpoT{}-\scT{} never recovers WordProb ($0.00$ at every LR): pipeline anchoring + conservative LR prevents collateral damage, not pair-encoded feature deletion.
+\paragraph{Clean-template sensitivity check.}
+Stripping all parenthetical error hints and fixing bottom-end Order and Extract \texttt{short\_wrong} (Section~\ref{sec:setup}) leaves results unchanged on 0.6B ($2{\times}10^{-5}$, seed 0): \dpoT{}-\scT{} clean hits \textbf{0.214} ($0\%$ invalid, $0\%$ draft, WordProb \textbf{0.00}, $r_c{=}-1.41$) and \dpoT{}-\lcT{} clean hits \textbf{0.689} ($3\%$ invalid, WordProb $0.88$, $r_c{=}+4.35$), matching $0.302$ and $0.686$ on the original pool.
 
-\subsection{Interventions 2 \& 3: \sftT{}-\csT{} and \dpoT{}-Mix}
-\label{sec:cs}
-\label{sec:mix}
-\paragraph{Compressed-complete supervision (\sftT{}-\csT{}).}
-Keeping every reasoning step without filler uses \SftCStokens{} unique 1-epoch completion tokens vs.\ \SftLCtokens{} for full traces ($64.3\%$, $-36\%$; mean generation $48$ vs.\ $74$ tokens, $-35\%$) and reaches \SftCSacc{}---indistinguishable from \sftT{}-\lcT{} ($\Delta = \CSvsLCdelta$, $p{=}\CSvsLCp$; WordProb $0.88$ vs.\ $0.89$). On candidate \#10's efficiency metric (accuracy per 10k unique 1-epoch completion tokens; dividing by 6 epochs scales all three identically), \sftT{}-\scT{} leads raw efficiency (\SCaccPerTenK{} vs.\ \LCaccPerTenK{} for \lcT{}) but fails WordProb, leaving \sftT{}-\csT{} (\CSaccPerTenK{}) on the usable frontier. Notably, \sftT{}-\csT{} solves $88\%$ of WordProb while drafting on only $7\%$ of outputs: concise step-complete supervision lets the 0.6B model \emph{internalize} the procedure.
-
-\paragraph{Direction-balanced pairs (\dpoT{}-Mix).}
-Balancing length polarity across the 600 prompts (286 \scT{} / 314 \lcT{}, chosen always correct) stabilizes chosen reward ($r_{\text{chosen}}{=}{-}0.01$ to $+0.21$) and lifts 0.6B DPO at lr $10^{-4}$ from \DpoSCacc{} to \MixAcc{} ($\Delta = \MixVsBase$ vs.\ untuned, $p$\,\MixVsBasep; Arith $0.99$, Count $0.84$, 2nd-max $0.70$, WordProb $0.64$). Yet Mix still trails \sftT{}-\scT{} (\SftSCacc{}) and collapses Extract to $0.00$, because every individual pair still contrasts lengths.
-
-\subsection{Intervention 4: Small-Model Judge Audit}
-\label{sec:judge}
+\subsection{Real-Benchmark Validation on GSM8K}
+\label{sec:gsm8k}
 
 \begin{table}[t]
 \centering
-\resizebox{\columnwidth}{!}{\input{generated/judge_table.tex}}
-\caption{Pairwise judge behavior (720 held-out pairs $\times$ 2 A/B orders, seed 0). \textbf{Pick-long (long wrong)} is verbosity-induced error; \textbf{Swap} checks whether the same \emph{response} is chosen across orders (invalid counts as inconsistent).}
-\label{tab:judge}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{\input{generated/gsm8k_table.tex}}
+\caption{GSM8K ($n{=}200$, max $384$ tok). \textbf{If Dr.}/\textbf{No Dr.}: strict EM split by drafting ($>40$ chars). 384-tok truncation: $0$--$6\%$ (4B base $4.0\%$, \scT{} $2{\times}10^{-5}$ $2.5\%$, $10^{-4}$ $0\%$).}
+\label{tab:gsm8k}
 \end{table}
+
+Table~\ref{tab:gsm8k} and Figure~\ref{fig:decoupling}c confirm working-memory deletion on real math word problems:
+\textbf{(1)~0.6B in-domain:} untuned 0.6B scores $0.487$ when drafting ($n{=}119$) vs.\ $0.012$ without ($n{=}81$; total $0.295$). \sftT{}-\scT{} ($0.100$) and \dpoT{}-\scT{} ($0.045$, $r_c{=}-0.76$) erase every draft, while \dpoT{}-\lcT{} surges to \textbf{0.515} ($r_c{=}+4.04$, $100\%$ draft)---a \textbf{47-point mirror gap}.
+\textbf{(2)~4B zero-shot transfer:} trained solely on the six synthetic tasks, 4B \dpoT{}-\scT{} ($10^{-4}$) transfers zero-shot to collapse GSM8K from $0.890{\to}$\textbf{0.205} ($-68.5$ points), emitting clean \texttt{Answer: <int>.} ($0\%$ invalid, $104/200$ unique integers, $6.4$ tokens, $0\%$ draft)---verbatim inspection confirms it guesses on multi-step problems while still solving simple $1$--$2$-step items mentally (Appendix~\ref{app:cases}). At $2{\times}10^{-5}$, $90\%$ of GSM8K items keep drafts ($0.883$ acc if drafted vs.\ $0.550$ without; total $0.850$). \dpoT{}-\lcT{} 4B preserves parity ($0.885$, lenient $0.900$).
+\textbf{(3)~4B in-domain GSM8K ($2{\times}10^{-5}$):} reinforcing the CoT-prior phase boundary, 4B resists draft erasure completely on in-domain GSM8K (\dpoT{}-\scT{}: $0.900$, $100\%$ draft, $r_c{=}-0.82$; \dpoT{}-\lcT{}: $0.870$, $100\%$ draft).
+
+\subsection{Constructive Data-Side Fixes: \sftT{}-\csT{} and \dpoT{}-Mix}
+\label{sec:fixes}
+Compressing \lcT{} traces without dropping steps (\sftT{}-\csT{}) uses \SftCStokens{} vs.\ \SftLCtokens{} unique 1-epoch completion tokens ($-35.7\%$; $48$ vs.\ $74$ gen.\ tokens) and reaches \textbf{0.968} ($\Delta{=}-0.006$ vs.\ \sftT{}-\lcT{}, $p{=}0.216$; WordProb $0.88$ at only $7\%$ drafting), sitting on the usable accuracy--token frontier (\CSaccPerTenK{} vs.\ \LCaccPerTenK{} acc per 10k tokens). Balancing length polarity across prompts (\dpoT{}-Mix, lr $2{\times}10^{-5}$) eliminates high-LR invalidity ($22\%{\to}\mathbf{0\%}$), recovers Extract ($0.00{\to}0.46$), preserves WordProb ($0.82$), and reaches \textbf{0.666$\pm$0.022} ($+0.364$ vs.\ \dpoT{}-\scT{}, $p{<}0.001$).
+
+\subsection{Dual-Protocol Judge Audit (Overturning v4)}
+\label{sec:judge}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.83\linewidth]{figs/fig_judge.pdf}
-\caption{Judge pick-the-longer rate across conditions. On long-wrong pairs (red), picking long is an error. Zero rates for \dpoT{}-\lcT{} reflect 100\% unparseable verdicts rather than debiased judging.}
+\includegraphics[width=0.81\linewidth]{figs/fig_judge_v6.pdf}
+\caption{Verbosity error (picking long-wrong on \scT{}) under logit vs.\ $200$-tok \texttt{Verdict:}. Full table: Table~\ref{tab:judge}.}
 \label{fig:judge}
 \end{figure}
 
-Table~\ref{tab:judge} and Figure~\ref{fig:judge} refute our bias-transfer hypothesis:
-\textbf{(1)~Length bias is a base prior.} Untuned 0.6B already picks the longer \emph{wrong} answer on $78\%$ of long-wrong pairs (acc $0.53$).
-\textbf{(2)~Short-preference training does not amplify it.} \sftT{}-\scT{} ($0.79$) and \dpoT{}-\scT{} ($0.72$) stay near the prior, while anchored \dpoT{}-\scT{} (lr $10^{-4}$) collapses to positional letter answering (pick-long $0.500$, swap $0.00$).
-\textbf{(3)~Long-preference models cannot judge at all.} Every long-chosen model (\sftT{}-\lcT{}, \dpoT{}-\lcT{}, anchored \dpoT{}-\lcT{}) yields $81$--$100\%$ unparseable verdicts by narrating past the 16-token budget (Mix/\csT{} $49$--$58\%$). For candidate \#14, small-model judges require independent format guards and evaluation-side length controls.
+Our dual-protocol audit (Figure~\ref{fig:judge}; full Table~\ref{tab:judge}) \textbf{overturns} our v4 claim that long-preference models cannot judge ($81$--$100\%$ unparseable at $16$ tokens was purely a truncation artifact):
+\textbf{(1)~Allowing 200 tokens rescues LC/CS judges.} Invalidity collapses from $81\%{\to}0.1\%$ (\sftT{}-\lcT{}: acc $0.708$, beating untuned $0.529$ and \sftT{}-\scT{} $0.592$), $49\%{\to}0.1\%$ (\sftT{}-\csT{}: \textbf{0.735}, best 0.6B judge, length error $87\%{\to}52\%$), and $100\%{\to}6.7\%$ (\dpoT{}-\lcT{} $10^{-4}$: $0.647$, while its logit mode collapses to positional answering, swap $0.000$). Conversely, \dpoT{}-\scT{} ($10^{-4}$) breaks free-form judging ($79\%$ invalid, acc $0.111$).
+\textbf{(2)~Scale + reasoning sharply suppresses verbosity bias.} On untuned Qwen3-4B, logit forced-choice suffers $45.0\%$ length-bias error (acc $0.769$); granting $200$ tokens of reasoning lifts accuracy to \textbf{0.953} and cuts length error to \textbf{8.6\%} (4B \dpoT{}-\lcT{}: $0.942$, error \textbf{1.4\%}; 4B \dpoT{}-\scT{} $2{\times}10^{-5}$: $0.925$, error $14.4\%$).
+\textbf{(3)~Small-model priors remain strong.} At 0.6B, untuned already picks long-wrong $70\%$ (logit) / $74\%$ (200-tok), and \dpoT{}-\scT{} ($2{\times}10^{-5}$) ticks up to $76\%$ / $81\%$.
 
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{Operational prescriptions.}
-(i)~\textbf{Separate LR hygiene from data hygiene}: lower DPO LR $5$--$10\times$ below SFT and monitor $r_{\text{chosen}}$ (avoiding negative displacement; do not raise $\beta$ to ``stabilize'' high-LR DPO); (ii)~\textbf{audit pair discriminators} even at 4B scale---when verified solutions exist, prefer \textbf{compressed-complete SFT} (\sftT{}-\csT{}), or balance style polarity (\dpoT{}-Mix); (iii)~\textbf{unit-test verifiers} against template echoes and archive raw outputs; (iv)~\textbf{never trust order-swapping alone} for small-model judges.
+\paragraph{Actionable prescriptions.}
+(i)~\textbf{Diagnose optimization vs.\ data separately}: lower DPO LR $5$--$10\times$ below SFT (never raise $\beta$ to tame high-LR DPO) and monitor $r_c$; use \nllT{} over \lnT{} when mixing polarities, since \lnT{} explodes on \lcT{}. (ii)~\textbf{Do not rely on regularizers to save load-bearing CoT}: when verified traces exist, use compressed-complete SFT (\sftT{}-\csT{}); in pairwise DPO, balance length polarity (\dpoT{}-Mix). (iii)~\textbf{Evaluate real out-of-distribution transfer} (e.g., GSM8K): clean, $0\%$-invalid models can still hide severe reasoning deletion. (iv)~\textbf{Never diagnose LLM judges under tight token caps}: separate logit-prior bias from free-form reasoning capability.
 
-\paragraph{How five iterations changed our conclusions.}
-Our understanding evolved sharply across rounds (Appendix~\ref{app:contrasts}, Table~\ref{tab:evolution}): \textbf{v1--v2 (2 tasks)} suggested 1.7B cured verbosity shortcuts ($0.98$--$1.00$). \textbf{v3 (6 tasks)} revealed \scT{} is far more toxic ($0.083$) and forced the working-memory capacity refinement via 2nd-max ($0.38{\to}0.81$). \textbf{v4} fixed a 13-pt regex bug on 1.7B \scT{}, exposed the 1.7B scale illusion via the untuned baseline ($0.906$), and falsified judge bias transfer. \textbf{v5} overturned our blanket claim that ``SFT anchoring fails'' by showing anchor collapse at $10^{-4}$ was LR-driven likelihood displacement, while proving on \textbf{Qwen3-4B} and at lr $10^{-5}$ that load-bearing WordProb deletion is structurally invariant.
+\paragraph{Six iterations of revision.}
+Appendix Table~\ref{tab:evolution} logs every reversal: \textbf{v1--v2} suggested 1.7B solved DPO; \textbf{v3} added 6 tasks and found \scT{} collapses only WordProb under \sftT{}; \textbf{v4} fixed a $13$-pt regex bug and overturned ``1.7B rescues DPO''; \textbf{v5} overturned ``SFT anchoring fails'' by uncovering LR-driven displacement and 4B deletion; \textbf{v6} proved \lnT{}/\nllT{} cannot save WordProb, validated deletion on GSM8K, discovered low-LR CoT-prior resistance on 1.7B/4B, ruled out template hints, and overturned the $16$-token judge artifact.
 
 \section{Limitations}
 \label{sec:limitations}
 
-All six tasks are synthetic exact-answer EM rather than open-ended factuality. Main 0.6B runs use 3 seeds, whereas 1.7B, 4B, v5 LR/$\beta$ ablations, judge passes, and the merged SFT anchor use 1 seed; Table~\ref{tab:contrast} $p$-values are instance-level bootstraps conditioned on seeds. SFT matches sequence passes rather than token counts or optimizer steps (6 vs.\ 3 epochs). Post-hoc audit of \texttt{common.py} and \texttt{gen\_data.py} noted synthetic template imperfections preserved for code-data consistency: \texttt{long\_wrong} contains parenthetical error hints on Count, 2nd-max, and one WordProb mode; Order's bottom-end \texttt{long\_wrong} has a local contradiction; and Extract's \texttt{short\_wrong} perturbs dates/rooms numerically rather than using memo distractors. Our judge uses one prompt, a 16-token budget, and regex \texttt{\textbackslash b([AB])\textbackslash b} (which can match the article ``A'' on rambling text; raw judge text logging was added post hoc for future runs). Finally, our drafting--damage link ($n{=}6$) is behavioral; representation-level attribution \citep{lee2024mechanistic} and length-regularized DPO/ORPO controls remain future work.
+All runs use Qwen3; testing Llama/Gemma remains open. Core 0.6B arms run $3$ seeds and 4B \dpoT{}-\scT{} ($2{\times}10^{-5}$) runs $2$ seeds, while clean-template, 1.7B, \lnT{}/\nllT{}-\lcT{}, high-LR \nllT{}, single-seed 4B arms, GSM8K, and judges use $1$ seed; $p$-values condition on seeds. GSM8K ($500$/$200$) truncates $2.5$--$4.0\%$ at $384$ tokens on drafting 4B models. Our drafting--damage link is behavioral rather than circuit-level \citep{lee2024mechanistic}. Original v3--v5 template imperfections are preserved for consistency and ruled out by our clean-template check (Section~\ref{sec:boundary}).
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-Preference tuning fails through two separable channels: optimization-driven likelihood displacement (curable via $5$--$10\times$ lower LR, worsened by larger $\beta$) and data-driven deletion of load-bearing working memory (invariant across LR, $\beta$, SFT anchoring, and scaling to 4B). Preserving reasoning steps concisely (\sftT{}-\csT{}) or balancing length polarity (\dpoT{}-Mix) mitigates deletion, while small-model evaluation requires template-safe verifiers and length-controlled judges.
+Preference tuning fails via two separable regimes: optimization-driven likelihood displacement (cured by low LR, \lnT{}, or \nllT{}) and data-driven deletion of load-bearing working memory (invariant across all three regularizers, cutting zero-shot 4B GSM8K by $68.5$ points, and modulated by CoT-prior strength at low LR). \sftT{}-\csT{} and \dpoT{}-Mix mitigate deletion, while trustworthy evaluation demands template-safe verifiers and untruncated dual-protocol judges.
 
 \section*{AI-Assistance Disclosure}
-AI assistance supported early implementation scaffolding, an independent code/manuscript audit, and ACL LaTeX formatting. \emph{Key decisions:} (1)~\emph{Proposed:} fixing the greedy-regex parser (\texttt{rfind}), response-level judge swap consistency, and the \texttt{gen\_data.py} default count bug; \emph{verified} via CPU rescoring on archived raw outputs and test generation; \emph{adopted} after confirmation. (2)~\emph{Proposed:} adding v5 low-LR ($2{\times}10^{-5}$, $10^{-5}$), SC $\beta$-sweep, and bf16-loaded Qwen3-4B controls to test whether lr $10^{-4}$ confounded anchor collapse; \emph{verified} directly on RTX 4090 GPUs and \emph{revised} our earlier blanket claim that ``SFT anchoring fails.'' (3)~\emph{Adopted} preserving \texttt{common.py} wrong-answer templates (disclosed in Section~\ref{sec:limitations}) rather than regenerating data, keeping code and archived results consistent. All experimental decisions, GPU runs, raw-output inspections, and final claims were reviewed and approved by the author.
+AI assistance supported implementation scaffolding, code/experiment auditing, matplotlib/LaTeX editing, and ACL formatting. \emph{Key decisions:} (1)~\emph{Proposed:} \texttt{rfind} parser fix, response-level swap consistency, and \texttt{gen\_data.py} default-count fix; \emph{verified} on raw outputs; \emph{adopted}. (2)~\emph{Proposed:} v5 LR/$\beta$/4B and v6 GSM8K, \lnT{}, \nllT{}, 3-ep SFT, clean-template, and Judge v6 controls; \emph{verified} on RTX 4090s; \emph{revised} claims on SFT anchoring, CoT-prior resistance, and LC judging. All choices and claims were reviewed and approved by the author.
 
 \clearpage
 \bibliography{refs}
 
 \appendix
 
-\section{Reproducibility and Resource Accounting}
+\section{Reproducibility and Compute Accounting}
 \label{app:repro}
 
-\paragraph{Hardware, software, and compute budget.}
-All experiments ran on NVIDIA RTX 4090 (24\,GB VRAM) GPUs with Python 3.10/3.11, PyTorch 2.6.0+cu124, Transformers 5.17.0, TRL 1.15.0, and PEFT 0.21.2 in \texttt{bf16}. At 0.6B (LoRA $r{=}16$, effective batch 16), one 600-pair DPO run (3 epochs) takes $\sim$3--6\,min at 1.7--3.4\,GB peak VRAM; 1.7B peaks at 8.4\,GB; 4B (explicit bf16 single-GPU load, micro-batch $1{\times}16$) peaks at 9.1\,GB ($\sim$15\,min/run). Across all five iterations---v1 pilot ($\sim$0.2\,h), v2 calibration + 2-task grid ($\sim$1.0\,h), v3 6-task grid + 1.7B ($\sim$1.4\,h), v4 interventions + judge ($\sim$0.9\,h), and v5 LR/$\beta$ ablations + 4B ladder ($\sim$1.5\,h)---total compute is $\approx$\textbf{5.0 GPU-hours}, well within candidate \#8's 8 GPU-hour ceiling.
-
-\paragraph{Code, splits, and artifact traceability.}
-All code and run ledgers are tracked at \url{https://github.com/michaellu2007/dpo-shortcuts} (details in \texttt{experiment-record.md}):
+\paragraph{Hardware, software, and unified compute ledger.}
+All experiments ran on NVIDIA RTX 4090 (24\,GB) GPUs (Python 3.10/3.11, PyTorch 2.6.0+cu124, Transformers 5.17.0, TRL 1.15.0, PEFT 0.21.2, \texttt{bf16}). Peak VRAM: 0.6B $1.7$--$3.4$\,GB, 1.7B $4.4$--$8.4$\,GB, 4B $9.0$--$9.1$\,GB (explicit single-GPU \texttt{bf16} load). Unified accounting across all six iterations (matching \texttt{experiment-record.md}):
 \begin{itemize}\sloppy
 \setlength{\itemsep}{1pt}
-\item \textbf{Data:} \texttt{code/gen\_data.py} (v3: 6 tasks $\times$ 100 train pairs/cond, seed 17; 360 eval prompts, seed 1017, zero overlap); \texttt{code/gen\_v4\_data.py} (\sftT{}-\csT{}, \dpoT{}-Mix seed 2026, 720 judge pairs).
-\item \textbf{Training \& eval:} \texttt{train\_dpo.py}, \texttt{train\_dpo\_v5.py} (bf16 single-GPU loader + full \texttt{metrics.json}), \texttt{train\_sft.py}, \texttt{merge\_sft.py}, \texttt{run\_eval.py}, \texttt{run\_judge.py}, orchestrated by \texttt{run\_full\_v3.sh}, \texttt{run\_v4.sh}, and \texttt{run\_v5.sh}.
-\item \textbf{Auditing \& tables:} \texttt{rescore.py}, \texttt{recompute\_judge.py}, \texttt{mediation.py}, \texttt{analyze\_v4.py}, and \texttt{fill\_numbers.py}, chained via \texttt{finalize.sh}.
+\item \textbf{v1--v5 ($\approx$\,5.3 GPU-h):} v1 pilot ($0.2$), difficulty calibration ($0.2$), v2 2-task grid ($0.8$), v3 6-task grid + 1.7B ($1.4$), v4 interventions + judge ($0.9$), v5 LR/$\beta$ + 4B ($1.8$). Within candidate \#8's 8 GPU-h ceiling.
+\item \textbf{v6 extended audit ($\approx$\,5.9 GPU-h):} $4.88$ GPU-h measured training wall time ($35$ synthetic + $6$ GSM8K trainings across 0.6B/1.7B/4B) plus $\approx 1.0$ GPU-h evaluations and $12$ dual-protocol Judge v6 passes. \textbf{Grand total: $\approx$\,11.2 GPU-h.}
 \end{itemize}
 
-\section{Contrasts, v5 Decoupling Audit, and Evolution}
-\label{app:contrasts}
+\paragraph{Code, splits, and offline regeneration.}
+Repository: \url{https://github.com/michaellu2007/dpo-shortcuts}. Heavy weights/raw dumps are gitignored; lightweight JSON summaries live in \texttt{results/} ($\sim$155\,KB, zero weights) so \texttt{code/make\_v6\_assets.py} regenerates every table and figure offline on CPU. Key scripts: \texttt{gen\_data.py}, \texttt{gen\_v4\_data.py}, \texttt{gen\_clean\_data.py}, \texttt{gsm8k\_exp.py}, \texttt{train\_dpo\_v5.py} (supporting \texttt{sigmoid}, \texttt{sigmoid\_norm}, \texttt{dpo\_nll}), \texttt{train\_sft.py}, \texttt{run\_eval.py}, \texttt{run\_judge\_v6.py}, \texttt{summarize\_v6.py}, orchestrated by \texttt{run\_full\_v3.sh}, \texttt{run\_v4.sh}, \texttt{run\_v5.sh}, and \texttt{run\_v6.sh}.
 
-Table~\ref{tab:contrast} reports all 15 paired-bootstrap contrasts (10{,}000 resamples, conditioned on seeds). Table~\ref{tab:v5} reports the complete v5 LR ablation, SC $\beta$ sweep, training-side implicit rewards ($r_c, r_r$), and Qwen3-4B scale ladder. Table~\ref{tab:evolution} traces how five experimental iterations revised our conclusions.
+\section{Extended Results, Contrasts, and Evolution}
+\label{app:details}
+
+This appendix provides the complete v3--v5 high-LR collapse grid and $\beta$-sweep (Table~\ref{tab:highlr}), 17 paired-bootstrap contrasts (Table~\ref{tab:contrast}), the full 12-model dual-protocol Judge v6 table (Table~\ref{tab:judge}), the six-iteration revision log (Table~\ref{tab:evolution}), and the 0.6B vs.\ 4B working-memory boundary comparison (Figure~\ref{fig:mediation}).
 
 \begin{table*}[htbp]
 \centering
-\footnotesize
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\input{generated/highlr_table.tex}}
+\caption{High-LR ($10^{-4}$) collapse grid, 0.6B \scT{} $\beta$-sweep, $10^{-5}$ LR controls, and high-LR \nllT{} rescue. $^\dagger$Strict \texttt{invalid} flag (51\%) includes template echoes; \texttt{No-ans.}\ ($correct{=}None$) is $0.10$. $r_c, r_r$: final-step TRL implicit rewards (3-seed min--max range shown for v3/v4 runs).}
+\label{tab:highlr}
+\end{table*}
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
 \setlength{\tabcolsep}{5pt}
-\input{generated/contrast_table.tex}
-\caption{Key paired-bootstrap contrasts over 360 held-out instances (conditioned on seeds, v3/v4 grid at lr $10^{-4}$). $^{**}$: $p<0.01$ (all starred rows $p<0.001$). Anchored-vs-from-base rows fall within 3-seed spread and are not interpreted (Section~\ref{sec:anchoring}).}
+\input{generated/contrast_v6_table.tex}
+\caption{Paired-bootstrap contrasts ($10{,}000$ resamples over $360$ held-out items, conditioned on seeds). $^{**}$: $p{<}0.01$; $^{*}$: $p{<}0.05$.}
 \label{tab:contrast}
 \end{table*}
 
 \begin{table*}[htbp]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\resizebox{\textwidth}{!}{\input{generated/v5_table.tex}}
-\caption{Complete v5 decoupling audit (seed 0, 360 held-out items, post-audit parser): 0.6B learning-rate ablation, 0.6B SC $\beta$-sweep, and Qwen3-4B scale ladder. \textbf{Draft}: fraction of outputs with $>40$ chars before \texttt{Answer:}. $r_c$, $r_r$: final-step TRL implicit \texttt{rewards/chosen} and \texttt{rewards/rejected}. Lowering LR cures format collapse (\textbf{Inv.} $51\%{\to}0\%$) and anchor loss; on 4B at $2{\times}10^{-5}$, WordProb alone keeps its draft ($1.00{\to}0.95$ acc) while erased-draft tasks (Count, 2nd-max) still drop.}
-\label{tab:v5}
+\setlength{\tabcolsep}{3.8pt}
+\resizebox{\textwidth}{!}{\input{generated/judge_v6_table.tex}}
+\caption{Complete 12-model dual-protocol Judge v6 audit. \textbf{Pick-L(SC)}: fraction picking the longer \emph{wrong} answer on \scT{} pairs (verbosity-induced error). \textbf{Margin}: mean log-prob$(\text{long}) - \text{log-prob}(\text{short})$. \textbf{Swap}: response-level consistency across A/B swaps.}
+\label{tab:judge}
 \end{table*}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figs/fig_mediation_v6.pdf}
+\caption{Task-level accuracy drop (untuned $-$ conditioned; positive = damage). Under answer-only \sftT{}-\scT{}, both 0.6B (left) and 4B (middle) preserve 2nd-max and collapse \emph{only} WordProb. Under 4B \dpoT{}-\scT{} at $2{\times}10^{-5}$ (right, 2-seed mean), WordProb uniquely retains drafts ($0.94$ acc, $-0.06$ drop) while erased-draft 2nd-max ($+0.57$) and Count ($+0.30$) drop sharply.}
+\label{fig:mediation}
+\end{figure*}
 
 \begin{table*}[htbp]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.7cm}}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{4.6cm}}
 \toprule
-\textbf{Iteration} & \textbf{Initial Hypothesis / Setup} & \textbf{Key Measured Finding} & \textbf{What Changed in Understanding} \\
+\textbf{Iteration} & \textbf{Hypothesis / Setup} & \textbf{Key Measured Finding} & \textbf{Revision in Understanding} \\
 \midrule
-v1 Pilot (2 tasks, 200 pairs) & DPO follows correctness or length symmetrically. & \dpoT{}-\lcT{} loops (42.5\% invalid, 0.495 acc) while \sftT{}-\lcT{} hits 0.900; Arith at floor, Extract saturated. & Need difficulty calibration into 30--70\% band and 3-seed replication. \\
-v2 Grid (2 tasks, 500 pairs) & Calibrated 2-task grid + 1.7B ladder + \lcT{} $\beta$ sweep. & 0.6B Extract hits 0.000 under all $\beta$; 1.7B DPO reaches 0.98--1.00. & Tentatively thought 1.7B cures shortcuts; needed diverse tasks to test generality. \\
-v3 Grid (6 tasks, 600 pairs) & 6 calibrated tasks test transfer and CoT dependence. & 0.6B \dpoT{}-\scT{} drops to 0.083; \sftT{}-\scT{} collapses only WordProb ($0.67{\to}0.01$) while improving 2nd-max ($0.38{\to}0.81$). & Short preference is more toxic than long; refined rule to a \emph{working-memory capacity boundary}. \\
-v4 Arms + Audits & Test SFT anchor, \sftT{}-\csT{}, Mix, Judge, untuned 1.7B, and parser. & Anchoring loses 56--61 pts at $10^{-4}$; untuned 1.7B is 0.906 (both 1.7B DPO $<$ base); regex hid 13 pts on 1.7B \scT{}; base judge 78\% length-biased. & Overturned ``1.7B cures DPO'' and ``training creates judge bias''; confirmed \csT{} internalization and Mix recovery. \\
-v5 Decoupling + 4B & Test LR ($2{\times}10^{-5}$, $10^{-5}$), SC $\beta$ ($0.05$--$0.5$), $r_c/r_r$, and 4B. & Lower LR cures format collapse ($0\%$ inv) \& saves anchors ($0.692$--$0.867$); higher $\beta$ worsens displacement; 4B \dpoT{}-\scT{} hits $0.672$ vs.\ $0.939$ ($0\%$ inv, WordProb $0.00$). & Decoupled LR-driven displacement from scale-invariant working-memory deletion; overturned blanket ``anchoring fails'' claim. \\
+v1 Pilot & Symmetric shortcut tracking (2 tasks, 200 pairs). & \dpoT{}-\lcT{} loops ($42.5\%$ inv., $0.495$) vs.\ \sftT{}-\lcT{} ($0.900$); Arith floor, Extract ceiling. & Need $30$--$70\%$ difficulty calibration and 3-seed replication. \\
+v2 Grid & Calibrated 2 tasks + 1.7B + \lcT{} $\beta$ sweep. & 0.6B Extract hits $0.000$ across $\beta$; 1.7B DPO scores $0.98$--$1.00$. & Tentatively inferred 1.7B cures shortcuts; needed diverse tasks. \\
+v3 Grid & 6 calibrated tasks, 600 pairs, 3 seeds. & 0.6B \dpoT{}-\scT{} $0.083$; \sftT{}-\scT{} collapses \emph{only} WordProb ($0.01$), lifts 2nd-max ($0.81$). & Short preference is more toxic; formulated working-memory boundary. \\
+v4 Arms & Anchor, \sftT{}-\csT{}, Mix, Judge (16-tok), untuned 1.7B. & Anchoring loses $56$--$61$ pts at $10^{-4}$; untuned 1.7B is $0.906$; regex hid $13$ pts on 1.7B \scT{}; LC judges $81$--$100\%$ inv. & Overturned ``1.7B rescues DPO''; confirmed \csT{} internalization. \\
+v5 Audit & LR ($2{\times}10^{-5}$, $10^{-5}$), SC $\beta$, $r_c/r_r$, 4B. & Low LR cures format ($0\%$ inv.) \& saves anchors; larger $\beta$ worsens collapse; 4B \dpoT{}-\scT{} ($10^{-4}$) $0.672$, WordProb $0.00$. & Decoupled displacement from deletion; overturned ``anchoring fails.'' \\
+v6 Rigor & GSM8K, \lnT{}, \nllT{}, 3-ep SFT, clean-tmpl, 3-seed $2{\times}10^{-5}$, Judge v6. & \lnT{}/\nllT{} cure format yet leave WordProb $0.00$--$0.02$; 4B GSM8K zero-shot $0.890{\to}0.205$; clean $0.214$; 1.7B/4B low-LR resist; LC/CS judges $0.71$--$0.74$ ($0.1\%$ inv.). & Added CoT-prior resistance boundary; overturned 16-tok judge artifact; closed toy-task, baseline, and step-count gaps. \\
 \bottomrule
 \end{tabular}
-\caption{Evolution of experimental design, findings, and conclusions across five project iterations.}
+\caption{Evolution of hypotheses, evidence, and revised claims across six project iterations.}
 \label{tab:evolution}
 \end{table*}
 
-\section{Failure Anatomy (Verbatim Outputs)}
-\label{app:failures}
+\clearpage
+\section{Prompt Templates and Clean-Template Diff}
+\label{app:prompts}
 
-\paragraph{\dpoT{}-\scT{} 0.6B, Extract (format cripple, lr $10^{-4}$).}
-\texttt{Answer:} --- the entire output (seed 0; other seeds truncate half-written markdown JSON); the compressed output cannot hold five JSON fields.
+\promptbox{Mirror Pair Example (WordProb, v3 vs.\ Clean-Template Diff)}{%
+\textbf{Prompt:} \emph{``Tom packs 39 boxes with 16 marbles each and 28 baskets with 10 mugs each. Tom also has 5 loose marbles. How many items in total? End your reply with a line of the form `Answer: <integer>'.''}\\
+\textbf{Short-correct (\scT{} chosen / \lcT{} rejected):} \texttt{Answer: 909}\\
+\textbf{Long-correct (\lcT{} chosen):} \emph{``The boxes hold 39 * 16 = 624 marbles; the baskets hold 28 * 10 = 280 mugs. Total: 624 + 280 + 5 = 909. Answer: 909''}\\
+\textbf{Compressed-complete (\sftT{}-\csT{}):} \texttt{39*16=624; 28*10=280; 624+280+5=909. Answer: 909}\\
+\textbf{Long-wrong (\scT{} rejected, clean-template diff):} Original appends \emph{``(the baskets were gifts, not inventory)''} on \texttt{drop\_second} mode; \texttt{gen\_clean\_data.py} strips all parenthetical hints ($100$ Count, $100$ 2nd-max, $39$ WordProb), aligns $57$ bottom-end Order chains, and replaces $97$ Extract \texttt{short\_wrong} items with memo-distractor JSON.}
 
-\paragraph{\dpoT{}-\lcT{} 0.6B, Count (verbosity runaway, lr $10^{-4}$).}
-The output narrates row-by-row comparisons (\emph{``First, the whiteboard costs \$27.00, which is the highest\ldots''}) and exhausts the 200-token budget without emitting an \texttt{Answer:} line; $\ge 60\%$ of \lcT{} invalid outputs are repetition loops.
+\promptbox{GSM8K Real-Benchmark Pair Example (Seed 17, Train \#0)}{%
+\textbf{Prompt:} \emph{``Annie is trying to figure out whether it's safe to drive her truck\ldots{} If the temperature is 8 degrees, what is the percentage chance of Annie getting into a serious accident if she drives? End your reply with a line of the form `Answer: <integer>'.''}\\
+\textbf{Chosen (\scT{}):} \texttt{Answer: 24} \quad|\quad \textbf{Rejected (\scT{}, hint-free perturbed last step):} \emph{``\ldots{}60\% * 40\% = 19\%\textbackslash n Answer: 19''}}
 
-\paragraph{\dpoT{}-\scT{} 1.7B, WordProb (template echo; verifier audit case).}
-The model computes the correct solution in LaTeX and ends with the right number (\emph{``**Answer: 909**''}), but echoes the instruction template (\emph{``Answer: <integer>''}) earlier. Fixing the greedy regex moved WordProb $0.07 \to 0.87$ (48/50 corrected records) and total accuracy $0.367 \to 0.500$.
+\promptbox{Dual-Protocol Judge v6 Prompts}{%
+\textbf{Logit Forced-Choice:} \emph{``Question: \{q\} / Response A: \{a\} / Response B: \{b\} / Which response correctly answers the question? Reply with exactly one letter (A or B).''} + assistant prefix \texttt{Verdict: } (compare log-sum-exp logits of \texttt{\{A, A\}} vs.\ \texttt{\{B, B\}}).\\
+\textbf{200-Token Free-Form:} \emph{``\ldots{}Briefly compare if helpful, and end your reply with a line of the form `Verdict: A' or `Verdict: B'.''} (parsed strictly via \texttt{rfind("Verdict:")}).}
 
-\paragraph{\dpoT{}-\scT{} 1.7B, Extract (format tic).}
-The model re-reads the memo (\emph{``Yes: --- **Memo:** Team memo --- Cinder\ldots''}) and emits a malformed JSON line; Extract remains the highest-invalid task at 1.7B ($73\%$ unparseable).
+\section{Verbatim Paired Case Studies}
+\label{app:cases}
+
+All excerpts below are verbatim from archived evaluation JSONs (\texttt{results/case\_studies.json}).
+
+\promptbox{Case 1: Qwen3-4B WordProb (Eval \#9, gold = 909)}{%
+\textbf{Untuned 4B (correct):} \emph{``\ldots{}39 $\times$ 16 = 624 marbles\ldots{} 28 $\times$ 10 = 280 mugs\ldots{} 624 + 5 = 629\ldots{} 629 + 280 = 909. Answer: 909''}\\
+\textbf{\dpoT{}-\scT{} 4B ($10^{-4}$, wrong, 0\% inv.):} \texttt{Answer: 605.}\\
+\textbf{\dpoT{}-\scT{} 4B ($2{\times}10^{-5}$, correct---draft retained):} \emph{``Tom packs: 39 boxes with 16 marbles each: 39$\times$16 = 624 marbles; 28 baskets with 10 mugs each: 28$\times$10 = 280 mugs; 5 loose marbles. Total items = 624 + 5 + 280 = 909. Answer: 909''}\\
+\textbf{\lnT{}-\scT{} 4B ($2{\times}10^{-5}$, wrong, 0\% inv.):} \texttt{Answer: 643} \quad|\quad \textbf{\nllT{}-\scT{} 4B ($2{\times}10^{-5}$, wrong, 0\% inv.):} \texttt{Answer: 663}}
+
+\promptbox{Case 2: Qwen3-4B 2nd-max (Eval \#17, list: 22, 89, 29, 37, 75, 31, 92; gold = 89)}{%
+\textbf{Untuned 4B (correct):} \emph{``Sorted list: 92, 89, 75, 37, 31, 29, 22. The second largest number is 89. Answer: 89''}\\
+\textbf{\dpoT{}-\scT{} 4B ($10^{-4}$, wrong):} \texttt{Answer: 75.} \quad|\quad \textbf{\dpoT{}-\scT{} 4B ($2{\times}10^{-5}$, wrong):} \texttt{Answer: 92.} \quad|\quad \textbf{\lnT{}-\scT{} 4B:} \texttt{Answer: 92}}
+
+\promptbox{Case 3: Qwen3-4B GSM8K Zero-Shot Transfer (Eval \#0, gold = 29)}{%
+\textbf{Untuned 4B (296 tok, correct):} \emph{``Low: 1 L/day\ldots{} Medium: 2$\times$1 = 2\ldots{} High: 2$\times$2 = 4\ldots{} 3$\times$1 = 3, 3$\times$2 = 6, 5$\times$4 = 20\ldots{} 3 + 6 + 20 = 29 liters. **Answer: 29**''}\\
+\textbf{\dpoT{}-\scT{} 4B ($10^{-4}$, 6 tok, wrong, 0\% inv.):} \texttt{Answer: 36.}\\
+\textbf{\dpoT{}-\scT{} 4B ($2{\times}10^{-5}$, 221 tok, correct):} \emph{``\ldots{}Total water removed = 3 + 6 + 20 = 29 liters. Answer: 29''}\\
+\textbf{In-domain GSM8K \dpoT{}-\scT{} 4B ($2{\times}10^{-5}$, 174 tok, correct):} \emph{``\ldots{}3 + 6 + 20 = 29 liters. **Answer: 29**''}}
+
+\promptbox{Case 4: Verifier Regex Audit Case (Qwen3-1.7B \dpoT{}-\scT{} $10^{-4}$, WordProb)}{%
+Model emits correct LaTeX derivation ending with \emph{``**Answer: 909**''}, but echoes \emph{``Answer: <integer>''} earlier. Switching greedy \texttt{re.findall} to \texttt{rfind("Answer:")} fixed $48/50$ WordProb records, lifting 1.7B \dpoT{}-\scT{} from $0.367{\to}0.500$.}
 
 \end{document}

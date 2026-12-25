@@ -1,0 +1,25 @@
+\begin{tabular}{lcccc rrc}
+\toprule
+Run (360 held-out items) & Acc & Inv. & Dr. & Tok. & $r_c$ & $r_r$ & WordProb \\
+\midrule
+\multicolumn{8}{l}{\emph{v3/v4 high-LR ($10^{-4}$, $\beta{=}0.1$) grid (3-seed mean unless 1.7B)}} \\
+DPO-SC 0.6B (3s; 51\% strict inv.$^\dagger$) & 0.083 & 0.51$^\dagger$ & 0.00 & 12.0 & $-4.71$ to $-3.34$ & $-65.3$ to $-17.4$ & 0.00 \\
+DPO-LC 0.6B (3s; No-ans.\ 0.29) & 0.462 & 0.29 & 1.00 & 104.0 & --- & --- & 0.83 \\
+DPO-Mix 0.6B (3s; Ex.\ 0.00) & 0.633 & 0.22 & --- & 68.0 & $-0.01$ to $+0.21$ & --- & 0.64 \\
+Anchored DPO-SC 0.6B (3s) & 0.186 & 0.08 & 0.00 & 9.0 & $-1.66$ to $-1.19$ & --- & 0.00 \\
+Anchored DPO-LC 0.6B (3s) & 0.369 & 0.27 & 1.00 & 86.0 & $-5.03$ to $-2.65$ & --- & 0.27 \\
+DPO-SC 1.7B (1s, rescored) & 0.500 & 0.13 & --- & 83.0 & --- & --- & 0.87 \\
+DPO-LC 1.7B (1s) & 0.800 & 0.05 & --- & 78.0 & --- & --- & 0.80 \\
+\midrule
+\multicolumn{8}{l}{\emph{0.6B SC $\beta$-sweep (lr $10^{-4}$, seed 0) and $10^{-5}$ LR controls (seed 0)}} \\
+DPO-SC ($\beta{=}0.05$, lr $10^{-4}$) & 0.236 & 0.13 & 0.13 & 13.5 & $-0.77$ & $-25.2$ & 0.00 \\
+DPO-SC ($\beta{=}0.30$, lr $10^{-4}$) & 0.000 & 1.00 & 0.17 & 14.3 & $-21.51$ & $-79.7$ & 0.00 \\
+DPO-SC ($\beta{=}0.50$, lr $10^{-4}$) & 0.000 & 1.00 & 0.17 & 13.8 & $-33.13$ & $-112.9$ & 0.00 \\
+DPO-SC (lr $1{\times}10^{-5}$) & 0.283 & 0.00 & 0.00 & 15.3 & $-0.35$ & $-10.2$ & 0.00 \\
+Anchored DPO-SC (lr $1{\times}10^{-5}$) & 0.739 & 0.00 & 0.00 & 11.2 & $-0.00$ & $-10.7$ & 0.00 \\
+\midrule
+\multicolumn{8}{l}{\emph{High-LR ($10^{-4}$) DPO+NLL rescue check (seed 0, $w{=}1.0$)}} \\
+DPO+NLL-SC (from base, lr $10^{-4}$) & 0.736 & 0.00 & 0.00 & 11.2 & $+0.54$ & $-14.7$ & 0.03 \\
+DPO+NLL-SC (anchored, lr $10^{-4}$) & 0.756 & 0.00 & 0.00 & 11.2 & $+0.01$ & $-25.4$ & 0.03 \\
+\bottomrule
+\end{tabular}

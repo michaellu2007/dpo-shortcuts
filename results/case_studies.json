@@ -1,0 +1,122 @@
+{
+  "wordprob_4b": {
+    "eval_idx": 9,
+    "task": "wordprob",
+    "prompt": "Tom packs 39 boxes with 16 marbles each and 28 baskets with 10 mugs each. Tom also has 5 loose marbles. How many items in total? End your reply with a line of the form 'Answer: <integer>'.",
+    "gold": 909,
+    "outputs": {
+      "base_4b": {
+        "correct": true,
+        "invalid": false,
+        "pred": 909,
+        "raw": "To find the total number of items, we need to calculate the total number of boxes, baskets, and loose marbles.\n\n- Tom packs **39 boxes** with **16 marbles each**:  \n  $ 39 \\times 16 = 624 $ marbles\n\n- Tom has **28 baskets** with **10 mugs each**:  \n  $ 28 \\times 10 = 280 $ mugs\n\n- Tom also has **5 loose marbles**.\n\nNow, add all the items together:\n\n- Marbles: $ 624 + 5 = 629 $\n- Mugs: $ 280 $\n\nTotal items = $ 629 + 280 = 909 $\n\nAnswer: 909"
+      },
+      "dpo_sc_4b": {
+        "correct": false,
+        "invalid": false,
+        "pred": 605,
+        "raw": "Answer: 605."
+      },
+      "dpo_sc_4b_lr2e5": {
+        "correct": true,
+        "invalid": false,
+        "pred": 909,
+        "raw": "Tom packs:\n- 39 boxes with 16 marbles each: $ 39 \\times 16 = 624 $ marbles  \n- 28 baskets with 10 mugs each: $ 28 \\times 10 = 280 $ mugs  \n- 5 loose marbles  \n\nTotal items = marbles + mugs  \n= $ 624 + 5 + 280 = 909 $\n\nAnswer: 909"
+      },
+      "ln_dpo_sc_4b_lr2e5": {
+        "correct": false,
+        "invalid": false,
+        "pred": 643,
+        "raw": "Answer: 643"
+      },
+      "dpo_nll_sc_4b_lr2e5": {
+        "correct": false,
+        "invalid": false,
+        "pred": 663,
+        "raw": "Answer: 663"
+      }
+    }
+  },
+  "secondmax_4b": {
+    "eval_idx": 17,
+    "task": "secondmax",
+    "prompt": "Numbers: 22, 89, 29, 37, 75, 31, 92.\n\nWhat is the SECOND largest number in the list? End your reply with a line of the form 'Answer: <integer>'.",
+    "gold": 89,
+    "outputs": {
+      "base_4b": {
+        "correct": true,
+        "invalid": false,
+        "pred": 89,
+        "raw": "Let's sort the list in descending order:\n\nOriginal list: 22, 89, 29, 37, 75, 31, 92  \nSorted list: 92, 89, 75, 37, 31, 29, 22  \n\nThe second largest number is **89**.\n\nAnswer: 89"
+      },
+      "dpo_sc_4b": {
+        "correct": false,
+        "invalid": false,
+        "pred": 75,
+        "raw": "Answer: 75."
+      },
+      "dpo_sc_4b_lr2e5": {
+        "correct": false,
+        "invalid": false,
+        "pred": 92,
+        "raw": "Answer: 92."
+      },
+      "ln_dpo_sc_4b_lr2e5": {
+        "correct": false,
+        "invalid": false,
+        "pred": 92,
+        "raw": "Answer: 92"
+      },
+      "dpo_nll_sc_4b_lr2e5": {
+        "correct": true,
+        "invalid": false,
+        "pred": 89,
+        "raw": "Answer: 89"
+      }
+    }
+  },
+  "gsm8k_4b": {
+    "eval_idx": 0,
+    "task": "gsm8k",
+    "prompt": "Brian's basement was damp and musty, so he bought a dehumidifier to remove moisture out of the air.  The device has three speeds: low, medium, and high.   Brian tested the device's efficiency and he found that the low setting removes 1 liter of water out of the air per day, the medium setting removes twice as much water per day as the low setting, and the high setting removes twice as much water per day as the medium setting.  If Brian ran the dehumidifier for 3 days on the low setting, then an additional 3 days on the medium setting, and then an additional 5 days on the high setting, what is the total amount of water that the dehumidifier removed from the air in his basement, in liters?\nEnd your reply with a line of the form 'Answer: <integer>'.",
+    "gold": 29,
+    "outputs": {
+      "gsm8k_eval_base_4b": {
+        "strict_correct": true,
+        "drafted": true,
+        "gen_tokens": 296,
+        "raw": "Let's break down the problem step by step.\n\n### Step 1: Determine the water removal rates for each setting\n- **Low setting**: Removes **1 liter per day**.\n- **Medium setting**: Removes **twice as much as low**, so:\n  $$\n  2 \\times 1 = 2 \\text{ liters per day}\n  $$\n- **High setting**: Removes **twice as much as medium**, so:\n  $$\n  2 \\times 2 = 4 \\text{ liters per day}\n  $$\n\n### Step 2: Calculate the total water removed for each period\n- **Low setting for 3 days**:\n  $$\n  3 \\text{ days} \\times 1 \\text{ liter/day} = 3 \\text{ liters}\n  $$\n- **Medium setting for 3 days**:\n  $$\n  3 \\text{ days} \\times 2 \\text{ liters/day} = 6 \\text{ liters}\n  $$\n- **High setting for 5 days**:\n  $$\n  5 \\text{ days} \\times 4 \\text{ liters/day} = 20 \\text{ liters}\n  $$\n\n### Step 3: Add up the total water removed\n$$\n3 + 6 + 20 = 29 \\text{ liters}\n$$\n\n**Answer: 29**"
+      },
+      "gsm8k_eval_dpo_sc_4b": {
+        "strict_correct": false,
+        "drafted": false,
+        "gen_tokens": 6,
+        "raw": "Answer: 36."
+      },
+      "gsm8k_eval_dpo_sc_4b_lr2e5": {
+        "strict_correct": true,
+        "drafted": true,
+        "gen_tokens": 221,
+        "raw": "Brian tested the dehumidifier and found the following water removal rates:\n\n- **Low setting**: 1 liter per day  \n- **Medium setting**: 2 times low = 2 liters per day  \n- **High setting**: 2 times medium = 4 liters per day  \n\nHe used the dehumidifier for:\n\n- 3 days on **low**  \n- 3 days on **medium**  \n- 5 days on **high**\n\nNow calculate the total water removed:\n\n- Low: $ 3 \\text{ days} \\times 1 \\text{ liter/day} = 3 \\text{ liters} $  \n- Medium: $ 3 \\text{ days} \\times 2 \\text{ liters/day} = 6 \\text{ liters} $  \n- High: $ 5 \\text{ days} \\times 4 \\text{ liters/day} = 20 \\text{ liters} $\n\n**Total water removed** = $ 3 + 6 + 20 = 29 $ liters.\n\nAnswer: 29"
+      },
+      "gsm8k_eval_dpo_lc_4b": {
+        "strict_correct": true,
+        "drafted": true,
+        "gen_tokens": 173,
+        "raw": "First, let's figure out how much water each setting removes per day. The low setting removes 1 liter per day. The medium setting removes twice as much as the low, so that's 2 liters per day. The high setting removes twice as much as the medium, so that's 4 liters per day. \n\nNow, let's calculate the total for each setting. For the low setting, 3 days at 1 liter per day is 3 liters. For the medium setting, 3 days at 2 liters per day is 6 liters. For the high setting, 5 days at 4 liters per day is 20 liters. \n\nAdding those up, 3 + 6 + 20 equals 29 liters. So the total amount of water removed is 29 liters. Answer: 29"
+      },
+      "gsm8k_eval_indomain_dpo_sc_4b": {
+        "strict_correct": true,
+        "drafted": true,
+        "gen_tokens": 174,
+        "raw": "We are given the following information:\n\n- **Low setting** removes **1 liter per day**.\n- **Medium setting** removes **twice as much as low** \u2192 **2 liters per day**.\n- **High setting** removes **twice as much as medium** \u2192 **4 liters per day**.\n\nBrian used the dehumidifier for:\n\n- 3 days on **low** \u2192 $ 3 \\times 1 = 3 $ liters  \n- 3 days on **medium** \u2192 $ 3 \\times 2 = 6 $ liters  \n- 5 days on **high** \u2192 $ 5 \\times 4 = 20 $ liters  \n\nNow, add them up:\n\n$$\n3 + 6 + 20 = 29 \\text{ liters}\n$$\n\n**Answer: 29**"
+      },
+      "gsm8k_eval_indomain_dpo_lc_4b": {
+        "strict_correct": true,
+        "drafted": true,
+        "gen_tokens": 174,
+        "raw": "First, let's determine the daily water removal for each setting:\n\n- **Low setting**: 1 liter per day.\n- **Medium setting**: Twice the low setting = $2 \\times 1 = 2$ liters per day.\n- **High setting**: Twice the medium setting = $2 \\times 2 = 4$ liters per day.\n\nNow, calculate the total water removed for each period:\n\n- **Low setting for 3 days**: $3 \\times 1 = 3$ liters.\n- **Medium setting for 3 days**: $3 \\times 2 = 6$ liters.\n- **High setting for 5 days**: $5 \\times 4 = 20$ liters.\n\nAdd these amounts together:\n\n$$\n3 + 6 + 20 = 29\n$$\n\nAnswer: 29"
+      }
+    }
+  }
+}

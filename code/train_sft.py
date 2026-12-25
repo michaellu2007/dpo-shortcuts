@@ -1,18 +1,20 @@
 """SFT control: train on the chosen responses only (completion-only loss).
 
-This is the "did the pairs matter, or just the preferred answers?" control.
-Use --epochs ~2x the DPO epochs so total supervised tokens roughly match the
-chosen+rejected exposure of DPO; the exact token accounting is printed.
+Supports explicit bf16 single-GPU loading (--model), configurable --max-length,
+and --grad-checkpointing so larger checkpoints (e.g., Qwen3-4B) run reliably
+without meta-tensor CPU offload errors.
 """
 
 import argparse
 import json
+import math
 import time
 from pathlib import Path
 
+import torch
 from datasets import Dataset
 from peft import LoraConfig
-from transformers import AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer
 from trl import SFTConfig, SFTTrainer
 
 from chat import render_prompt
@@ -22,6 +24,7 @@ MODEL = "Qwen/Qwen3-0.6B"
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=MODEL)
     ap.add_argument("--data", type=Path, required=True, help="sft_{sc,lc}.jsonl")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--seed", type=int, default=0)
@@ -30,10 +33,12 @@ def main():
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--grad-accum", type=int, default=2)
     ap.add_argument("--max-steps", type=int, default=-1)
+    ap.add_argument("--max-length", type=int, default=512)
+    ap.add_argument("--grad-checkpointing", action="store_true")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
-    tokenizer = AutoTokenizer.from_pretrained(MODEL)
+    tokenizer = AutoTokenizer.from_pretrained(args.model)
     rows = [json.loads(l) for l in open(args.data)]
     data = [{
         "prompt": render_prompt(tokenizer, r["prompt"]),
@@ -41,10 +46,12 @@ def main():
     } for r in rows]
     ds = Dataset.from_list(data)
 
-    import math
-
     steps_per_epoch = math.ceil(len(ds) / (args.batch_size * args.grad_accum))
     total_steps = args.max_steps if args.max_steps > 0 else math.ceil(args.epochs * steps_per_epoch)
+
+    model = AutoModelForCausalLM.from_pretrained(
+        args.model, dtype=torch.bfloat16, device_map={"": 0}
+    )
 
     cfg = SFTConfig(
         output_dir=str(args.out),
@@ -59,8 +66,9 @@ def main():
         save_strategy="no",
         bf16=True,
         seed=args.seed,
-        max_length=512,
+        max_length=args.max_length,
         completion_only_loss=True,
+        gradient_checkpointing=args.grad_checkpointing,
         report_to=[],
     )
     peft_cfg = LoraConfig(
@@ -69,14 +77,26 @@ def main():
                         "gate_proj", "up_proj", "down_proj"],
     )
     t0 = time.time()
-    trainer = SFTTrainer(model=MODEL, args=cfg, train_dataset=ds, peft_config=peft_cfg)
+    trainer = SFTTrainer(
+        model=model, args=cfg, train_dataset=ds,
+        peft_config=peft_cfg, processing_class=tokenizer,
+    )
     trainer.train()
     trainer.save_model(str(args.out / "adapter"))
     tokenizer.save_pretrained(str(args.out / "adapter"))
-    print(json.dumps({
+    out_metrics = {
         "wall_seconds": round(time.time() - t0, 1),
+        "max_mem_GB": round(torch.cuda.max_memory_allocated() / 1e9, 2),
         "train_examples": len(ds),
-    }, indent=2))
+        "model": args.model,
+        "epochs": args.epochs,
+        "lr": args.lr,
+        "max_length": args.max_length,
+        "seed": args.seed,
+        "last_metrics": trainer.state.log_history[-1] if trainer.state.log_history else {},
+    }
+    (args.out / "metrics.json").write_text(json.dumps(out_metrics, indent=2, default=str))
+    print(json.dumps(out_metrics, indent=2, default=str))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,21 @@
+\begin{tabular}{lccccc}
+\toprule
+Model \& Setting & Strict & Dr. & If Dr. & No Dr. & Tok. \\
+\midrule
+\multicolumn{6}{l}{\emph{0.6B in-domain GSM8K (500 pairs, lr $2{\times}10^{-5}$)}} \\
+Untuned 0.6B & 0.295 & 0.59 & 0.487 & 0.012 & 100 \\
+SFT-SC 0.6B (3 ep) & 0.100 & 0.00 & --- & 0.100 & 5 \\
+DPO-SC 0.6B & \textbf{0.045} & 0.00 & --- & 0.045 & 9 \\
+DPO-LC 0.6B & \textbf{0.515} & 1.00 & 0.515 & --- & 151 \\
+\midrule
+\multicolumn{6}{l}{\emph{4B zero-shot transfer from synthetic pool}} \\
+Untuned 4B & 0.890 & 1.00 & 0.890 & --- & 188 \\
+DPO-LC 4B ($10^{-4}$) & 0.885 & 1.00 & 0.885 & --- & 163 \\
+DPO-SC 4B ($2{\times}10^{-5}$) & 0.850 & 0.90 & 0.883 & 0.550 & 156 \\
+DPO-SC 4B ($10^{-4}$) & \textbf{0.205} & 0.00 & --- & 0.205 & 6 \\
+\midrule
+\multicolumn{6}{l}{\emph{4B in-domain GSM8K (500 pairs, lr $2{\times}10^{-5}$)}} \\
+DPO-SC 4B & 0.900 & 1.00 & 0.900 & --- & 184 \\
+DPO-LC 4B & 0.870 & 1.00 & 0.870 & --- & 188 \\
+\bottomrule
+\end{tabular}

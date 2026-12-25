@@ -33,6 +33,9 @@ def main():
     ap.add_argument("--beta", type=float, default=0.1)
     ap.add_argument("--batch-size", type=int, default=2)
     ap.add_argument("--grad-accum", type=int, default=8)
+    ap.add_argument("--loss-type", choices=["sigmoid", "sigmoid_norm", "dpo_nll"], default="sigmoid")
+    ap.add_argument("--nll-weight", type=float, default=1.0)
+    ap.add_argument("--max-length", type=int, default=512)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -48,11 +51,21 @@ def main():
     steps_per_epoch = math.ceil(len(ds) / (args.batch_size * args.grad_accum))
     total_steps = math.ceil(args.epochs * steps_per_epoch)
 
+    if args.loss_type == "sigmoid":
+        trl_loss_type = ["sigmoid"]
+        trl_loss_weights = None
+    elif args.loss_type == "sigmoid_norm":
+        trl_loss_type = ["sigmoid_norm"]
+        trl_loss_weights = None
+    else:  # dpo_nll (RPO / CPO-style chosen-likelihood anchor)
+        trl_loss_type = ["sigmoid", "sft"]
+        trl_loss_weights = [1.0, args.nll_weight]
+
     model = AutoModelForCausalLM.from_pretrained(
         args.model, dtype=torch.bfloat16, device_map={"": 0}
     )
 
-    cfg = DPOConfig(
+    cfg_kwargs = dict(
         output_dir=str(args.out),
         per_device_train_batch_size=args.batch_size,
         gradient_accumulation_steps=args.grad_accum,
@@ -65,11 +78,15 @@ def main():
         bf16=True,
         seed=args.seed,
         beta=args.beta,
-        max_length=512,
+        loss_type=trl_loss_type,
+        max_length=args.max_length,
         gradient_checkpointing=True,
         precompute_ref_log_probs=True,
         report_to=[],
     )
+    if trl_loss_weights is not None:
+        cfg_kwargs["loss_weights"] = trl_loss_weights
+    cfg = DPOConfig(**cfg_kwargs)
     peft_cfg = LoraConfig(
         r=16, lora_alpha=32, lora_dropout=0.05, task_type="CAUSAL_LM",
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
@@ -87,8 +104,13 @@ def main():
         "wall_seconds": round(time.time() - t0, 1),
         "max_mem_GB": round(torch.cuda.max_memory_allocated() / 1e9, 2),
         "train_pairs": len(ds),
+        "model": args.model,
+        "epochs": args.epochs,
         "lr": args.lr,
         "beta": args.beta,
+        "loss_type": args.loss_type,
+        "nll_weight": args.nll_weight,
+        "max_length": args.max_length,
         "seed": args.seed,
         "last_metrics": trainer.state.log_history[-1],
         "log_history": trainer.state.log_history,
